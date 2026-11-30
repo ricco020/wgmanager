@@ -165,7 +165,8 @@ export function PairCheck() {
         <p className="muted" style={{ fontSize: 14 }}>
           Keys, port and addresses agree. If the handshake still fails, the UDP port is closed (server firewall or cloud security
           group) or the server sits behind CGNAT: a small VPS with a public IPv4 removes that last cause, for example{" "}
-          <a href="/out/vps?from=pair&p=hg" rel="sponsored nofollow">Hostinger KVM 1</a> (affiliate link: we may earn a commission).
+          <a href="/out/vps?from=pair" rel="sponsored nofollow">Contabo Cloud VPS 4 with WireGuard preinstalled</a> or{" "}
+          <a href="/out/vps?from=pair&p=hg" rel="sponsored nofollow">Hostinger KVM 1</a> (affiliate links: we may earn a commission).
         </p>
       )}
     </div>

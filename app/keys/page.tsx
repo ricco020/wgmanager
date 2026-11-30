@@ -3,6 +3,7 @@ import { recordHit } from "@/lib/stats";
 import { JsonLd, toolLd } from "@/lib/jsonld";
 import { FREE_LIMITS, SITE } from "@/lib/site";
 import { KeyGen } from "./KeyGen";
+import { ContaboBfLine } from "@/lib/offers";
 
 export const dynamic = "force-dynamic";
 
@@ -54,11 +55,13 @@ wg genpsk > presharedkey`}</pre>
           <strong>No server yet for these keys?</strong> <span className="tag">Affiliate link</span>
         </p>
         <p className="muted" style={{ margin: "10px 0 12px", fontSize: 14 }}>
-          A WireGuard server needs a VPS with a public IPv4 and one open UDP port. Hostinger&apos;s KVM 1 plan has both; check the
-          current price on its page before ordering.
+          A WireGuard server needs a VPS with a public IPv4 and one open UDP port. Contabo&apos;s Cloud VPS 4 comes with WireGuard
+          preinstalled (listed from 4.40 EUR a month on a 24-month term on 17 November 2026); Hostinger&apos;s KVM 1 has 4 GB RAM if
+          the same machine also runs Docker. <ContaboBfLine from="keys" />Check the current price on the order page before ordering.
         </p>
-        <p style={{ margin: 0, fontSize: 14 }}>
-          <a className="btn sm" href="/out/vps?from=keys&p=hg" rel="sponsored nofollow">See Hostinger KVM 1</a>
+        <p style={{ margin: 0, fontSize: 14, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+          <a className="btn sm" href="/out/vps?from=keys" rel="sponsored nofollow">See Contabo Cloud VPS 4</a>
+          <a href="/out/vps?from=keys&p=hg" rel="sponsored nofollow">Hostinger KVM 1</a>
         </p>
         <p className="muted" style={{ margin: "10px 0 0", fontSize: 13 }}>VPNSmith may earn a commission; the price is the same for you.</p>
       </aside>
