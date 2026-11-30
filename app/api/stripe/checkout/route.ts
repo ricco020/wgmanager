@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
 import { createCheckout, stripeReady } from "@/lib/stripe";
 import { SITE } from "@/lib/site";
+import { recordHit } from "@/lib/stats";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +11,10 @@ export async function POST(req: Request) {
   if (!user) return NextResponse.redirect(`${SITE}/signup?next=pro`, 303);
   if (!stripeReady()) return NextResponse.json({ error: "payment unavailable" }, { status: 503 });
   // "import": the visitor hit the free limit while importing; the file waits in the tab and the form reopens after payment.
-  const next = (await req.formData().catch(() => null))?.get("next") === "import" ? "import" : undefined;
+  const form = await req.formData().catch(() => null);
+  const next = form?.get("next") === "import" ? "import" : undefined;
+  const from = String(form?.get("from") ?? next ?? "pricing").replace(/[^a-z0-9-]/gi, "").slice(0, 30) || "pricing";
+  await recordHit(`/pro:checkout-${from}`);
   const url = await createCheckout(user, next);
   if (!url) return NextResponse.json({ error: "payment unavailable" }, { status: 502 });
   return NextResponse.redirect(url, 303);

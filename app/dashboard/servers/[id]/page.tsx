@@ -8,6 +8,8 @@ import { proAccess } from "@/lib/stripe";
 import { peerConfig, peerHasConfig, serverAddress } from "@/lib/wg";
 import { deletePeer, rotatePeer } from "../../../actions";
 import { PeerForm } from "./PeerForm";
+import { recordHit } from "@/lib/stats";
+import { UpgradeNow } from "@/lib/upgrade";
 
 export const metadata: Metadata = { title: "Server" };
 export const dynamic = "force-dynamic";
@@ -21,6 +23,7 @@ export default async function ServerPage({ params, searchParams }: { params: Pro
   if (!server) notFound();
   const pro = await proAccess(user);
   const canAdd = pro || server.peers.length < FREE_LIMITS.peers;
+  if (!canAdd) await recordHit("/dashboard:limit-peers");
   const qrs = await Promise.all(server.peers.map((p) => peerHasConfig(p) ? QRCode.toDataURL(peerConfig(server, p), { margin: 1, width: 220, errorCorrectionLevel: "M" }) : Promise.resolve("")));
   const exportable = server.peers.filter(peerHasConfig).length;
   return (
@@ -87,7 +90,7 @@ systemctl enable --now wg-quick@wg0
 
       <div className="panel" style={{ marginTop: 24 }}>
         <h2>Add a peer</h2>
-        {canAdd ? <PeerForm serverId={server.id} /> : <p className="muted">The free plan includes {FREE_LIMITS.peers} peers. <a href="/pricing">Upgrade to Pro</a> for unlimited peers.</p>}
+        {canAdd ? <PeerForm serverId={server.id} /> : <UpgradeNow from="limit-peers" text={`This server has the ${FREE_LIMITS.peers} peers of the free plan. Pro adds as many peers and servers as you need; everything here stays as it is.`} />}
       </div>
     </>
   );

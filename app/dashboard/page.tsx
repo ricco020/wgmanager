@@ -8,6 +8,7 @@ import { ServerForm } from "./ServerForm";
 import { ImportForm } from "./ImportForm";
 import { createSample, deleteServer } from "../actions";
 import { recordHit } from "@/lib/stats";
+import { UpgradeNow } from "@/lib/upgrade";
 import { makeSample } from "@/lib/sample";
 
 export const metadata: Metadata = { title: "Dashboard" };
@@ -39,6 +40,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const trialBanner = trial && own.length > 0 && (above || daysLeft <= 4);
   if (trialBanner) await recordHit(above ? "/dashboard:trial-banner-above" : "/dashboard:trial-banner-end");
   const canAdd = pro || trial || servers.filter((s) => s.endpoint !== "vpn.example.com").length < FREE_LIMITS.servers;
+  if (!canAdd) await recordHit("/dashboard:limit-servers");
   return (
     <>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 40 }}>
@@ -114,11 +116,11 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       )}
       <div className="panel" id="new" style={{ marginTop: 30 }}>
         <h2>New server</h2>
-        {canAdd ? <ServerForm /> : <p className="muted">The free plan includes {FREE_LIMITS.servers} server. <a href="/pricing">Upgrade to Pro</a> for unlimited servers.</p>}
+        {canAdd ? <ServerForm /> : <UpgradeNow from="limit-servers" text={`The free plan includes ${FREE_LIMITS.servers} server. Pro adds more servers and unlimited peers.`} />}
       </div>
       <div className="panel" id="import" style={{ marginTop: 18 }}>
         <h2>Already running WireGuard? Import your wg0.conf or wg-easy wg0.json</h2>
-        {canAdd ? <ImportForm pro={pro || trial} /> : <p className="muted">The free plan includes {FREE_LIMITS.servers} server. <a href="/pricing">Upgrade to Pro</a> to import more.</p>}
+        {canAdd ? <ImportForm pro={pro || trial} /> : <p className="muted">Importing another server needs Pro (button above).</p>}
       </div>
       {trial && <p className="muted" style={{ marginTop: 20 }}>Pro trial until {trialUntil}: unlimited servers and peers, no card asked. After that date everything you added stays here with its files; adding more than {FREE_LIMITS.servers} server or {FREE_LIMITS.peers} peers needs <a href="/pricing">Pro, 9 EUR/month</a>.</p>}
       {!pro && !trial && <p className="muted" style={{ marginTop: 20 }}>Need more? <a href="/pricing">Pro: unlimited servers and peers for 9 EUR/month</a>.</p>}

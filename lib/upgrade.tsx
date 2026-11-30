@@ -1,0 +1,20 @@
+import { PRO_FOR_SALE, PRO_PRICE_EUR } from "@/lib/site";
+
+/** Shown where a free account meets a limit (peer form, server form, import): one click to Stripe Checkout instead of a
+ *  detour through /pricing. `from` is counted by the checkout route as /pro:checkout-<from>. */
+export function UpgradeNow({ text, from }: { text: string; from: string }) {
+  return (
+    <div className="panel" style={{ padding: 16 }}>
+      <p style={{ margin: "0 0 10px" }}>{text}</p>
+      {PRO_FOR_SALE ? (
+        <form action="/api/stripe/checkout" method="post" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+          <input type="hidden" name="from" value={from} />
+          <button className="btn" type="submit">Upgrade to Pro, {PRO_PRICE_EUR} EUR/month</button>
+          <span className="muted">Unlimited servers and peers, cancel any time. <a href="/pricing">Details</a></span>
+        </form>
+      ) : (
+        <p className="muted" style={{ margin: 0 }}>Pro is closed to new subscriptions.</p>
+      )}
+    </div>
+  );
+}
