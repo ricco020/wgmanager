@@ -161,6 +161,13 @@ export function PairCheck() {
           ))}
         </ul>
       )}
+      {items && items.some((i) => i.level === "error") && (
+        <p className="muted" style={{ fontSize: 14 }}>
+          Most of these errors come from editing the two files by hand. <a href="/signup?ref=pair-errors">WireGuard Manager</a> creates
+          the server and every client from the same key pairs, assigns the addresses and keeps AllowedIPs in step, then gives you each
+          .conf or a QR code. Free for 1 server and 3 devices, no card.
+        </p>
+      )}
       {items && items.every((i) => i.level !== "error") && (
         <p className="muted" style={{ fontSize: 14 }}>
           Keys, port and addresses agree. If the handshake still fails, the UDP port is closed (server firewall or cloud security
