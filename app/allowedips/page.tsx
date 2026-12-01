@@ -68,11 +68,11 @@ export default async function AllowedIpsPage({ searchParams }: { searchParams: P
           <strong>Partner offer: Proton VPN Plus</strong> <span className="tag">Affiliate link</span>
         </p>
         <p style={{ margin: "10px 0 4px", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 15 }}>
-          $2.49/month on the 2-year plan (Black Friday offer, 75% off)
+          $3.49/month on the 2-year plan
         </p>
         <p className="muted" style={{ margin: "0 0 12px", fontSize: 14 }}>
-          $59.76 for the first 24 months, then it renews every 12 months at the standard price. 30-day money-back guarantee, 10 devices,
-          split tunneling by IP range. Offer for new accounts, read on Proton&apos;s partner page on 17 November 2026; the order page shows
+          $83.76 for the first 24 months, then it renews every 12 months at $83.88. 30-day money-back guarantee, 10 devices,
+          split tunneling by IP range. Prices read on Proton&apos;s pricing page on 1 December 2026; the order page shows
           the price for your country.
         </p>
         <p style={{ margin: 0, fontSize: 14 }}>

@@ -224,10 +224,10 @@ export function Checker({ signedIn }: { signedIn: boolean }) {
                 <p className="muted" style={{ fontSize: 14, margin: "8px 0 0" }}>
                   Option for a network that blocks WireGuard, for your own device: a VPN app with an obfuscated protocol gets through.{" "}
                   <a href="/out/vpn?from=check-blocked" rel="sponsored nofollow">Proton VPN</a> has Stealth, on every plan including Free.
-                  The paid plan adds 10 devices and every server country: on its partner page, read on 17 November 2026, the Black Friday
-                  offer puts Proton VPN Plus at <a href="/out/vpn?from=check-plus" rel="sponsored nofollow">$2.49/month on the 2-year plan</a> ($59.76
-                  for the first 24 months, 75% off the regular monthly price, then it renews every 12 months at the standard price), with a
-                  30-day money-back guarantee. The offer is for new accounts; the order page shows the price for your country.
+                  The paid plan adds 10 devices and every server country: on its pricing page, read on 1 December 2026, Proton VPN Plus is{" "}
+                  <a href="/out/vpn?from=check-plus" rel="sponsored nofollow">$9.99/month, $53.88 for the first 12 months ($4.49/month) or $83.76
+                  for the first 24 months ($3.49/month)</a>, then it renews every 12 months at $83.88, with a
+                  30-day money-back guarantee. The order page shows the price for your country.
                   VPNSmith may earn a commission; the price is the same for you.
                 </p>
               </div>
