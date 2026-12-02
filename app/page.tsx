@@ -80,7 +80,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           or a small team. Our first pick:{" "}
           <a href="/out/vps?from=home" rel="sponsored nofollow">Contabo Cloud VPS 4 with WireGuard preinstalled</a> (listed from 4.40 EUR a month on a 24-month term on 17 November 2026),{" "}
           <a href="/out/vps?from=home&p=hp" rel="sponsored nofollow">HostPapa VPS Lite</a> (1 core, 1 GB RAM, 25 GB NVMe,
-          2.95 USD/month on the 3-year term on 17 November 2026, 30-day money-back),{" "}
+          2.95 USD/month on the 3-year term on 2 December 2026, 30-day money-back),{" "}
           <a href="/out/vps?from=home&p=hg" rel="sponsored nofollow">Hostinger KVM 1</a> if you also run Docker (1 vCPU, 4 GB RAM,
           50 GB NVMe, 6.49 USD/month paid for 24 months on 18 November 2026, renewing at 11.99){" "}
           (affiliate links: VPNSmith may earn a commission, the price is the same for you). To compare the usual options, the free

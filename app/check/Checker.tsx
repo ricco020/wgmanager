@@ -224,9 +224,9 @@ export function Checker({ signedIn }: { signedIn: boolean }) {
                 <p className="muted" style={{ fontSize: 14, margin: "8px 0 0" }}>
                   Option for a network that blocks WireGuard, for your own device: a VPN app with an obfuscated protocol gets through.{" "}
                   <a href="/out/vpn?from=check-blocked" rel="sponsored nofollow">Proton VPN</a> has Stealth, on every plan including Free.
-                  The paid plan adds 10 devices and every server country: on its pricing page, read on 1 December 2026, Proton VPN Plus is{" "}
-                  <a href="/out/vpn?from=check-plus" rel="sponsored nofollow">$9.99/month, $53.88 for the first 12 months ($4.49/month) or $83.76
-                  for the first 24 months ($3.49/month)</a>, then it renews every 12 months at $83.88, with a
+                  The paid plan adds 10 devices and every server country: on its offer page, read on 2 December 2026, Proton VPN Plus is{" "}
+                  <a href="/out/vpn?from=check-plus" rel="sponsored nofollow">$9.99/month, $47.88 for the first 12 months ($3.99/month) or $71.76
+                  for the first 24 months ($2.99/month, 70% off)</a>, then it renews every 12 months at $83.88, with a
                   30-day money-back guarantee. The order page shows the price for your country.
                   VPNSmith may earn a commission; the price is the same for you.
                 </p>
@@ -261,20 +261,6 @@ export function Checker({ signedIn }: { signedIn: boolean }) {
             </div>
           )}
           {res.kind === "server" && <AddPeer key={text} text={text} peers={res.peers} signedIn={signedIn} onImport={sendToImport} defaultEndpoint={endpoint.replace(/:\d+$/, "")} />}
-          {res.kind === "client" && (
-            <div className="handoff">
-              <h3>You run the server behind this file?</h3>
-              <p className="muted">
-                WireGuard Manager writes every client .conf from the server&apos;s settings: matching keys, a free IP, IPv6 and DNS covered in full tunnel,
-                keepalive set, one QR code per device. Paste the server&apos;s wg0.conf above to import it with its peers, or start from an empty server.
-                A new account has Pro limits lifted for {TRIAL_DAYS} days, no card; after that it stays free for {FREE_LIMITS.peers} peers.
-              </p>
-              <button className="btn" type="button" onClick={() => {
-                fetch("/api/check-run?kind=client-cta", { method: "POST", keepalive: true }).catch(() => {});
-                window.location.href = signedIn ? "/dashboard" : "/signup";
-              }}>Manage this server&apos;s peers</button>
-            </div>
-          )}
         </div>
       )}
       </div>

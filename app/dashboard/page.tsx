@@ -84,7 +84,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               enough for that traffic. Our first pick: Contabo Cloud VPS 4 with WireGuard preinstalled, listed from 4.40 EUR a month on a 24-month term on 17 November 2026.{" "}
               <a className="btn sm" href="/out/vps?from=empty" rel="sponsored nofollow">See Contabo Cloud VPS 4</a>{" "}
               Smaller budget: <a href="/out/vps?from=empty&p=hp" rel="sponsored nofollow">HostPapa VPS Lite</a> (1 core, 1 GB RAM, 25 GB NVMe,
-              2.95 USD/month on the 3-year term on 17 November 2026).{" "}
+              2.95 USD/month on the 3-year term on 2 December 2026).{" "}
               If the same machine also runs Docker (Pi-hole, a reverse proxy):{" "}
               <a href="/out/vps?from=empty&p=hg" rel="sponsored nofollow">Hostinger KVM 1</a>, 4 GB RAM, 6.49 USD/month paid for 24 months
               on 18 November 2026, renewing at 11.99.{" "}
