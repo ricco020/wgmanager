@@ -64,8 +64,6 @@ export async function createCheckout(user: User, next?: "import", locale = "en")
     success_url: `${SITE}/api/billing/return?s={CHECKOUT_SESSION_ID}${next ? `&next=${next}` : ""}`,
     cancel_url: next === "import" ? `${SITE}/dashboard#import` : `${SITE}/pricing`,
     locale: lang,
-    // Digital service: no postal address needed, one less field between the visitor and the pay button.
-    billing_address_collection: "never",
     "branding_settings[display_name]": "WireGuard Manager",
     "branding_settings[button_color]": "#ffb224",
     "consent_collection[terms_of_service]": "required",
