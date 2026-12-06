@@ -20,27 +20,27 @@ export function stripeReady(): boolean {
 const COPY: Record<string, { terms: string; submit: string }> = {
   en: {
     terms: "I agree to the [terms of sale](TERMS) and ask for the service to start now.",
-    submit: "9 EUR per month, cancel anytime from Manage subscription on your dashboard; Pro stays open until the end of the paid month.",
+    submit: "7 days free, then 9 EUR per month. Cancel anytime from Manage subscription on your dashboard; Pro stays open until the end of the paid period.",
   },
   fr: {
     terms: "J'accepte les [conditions de vente](TERMS) et demande le démarrage immédiat du service.",
-    submit: "9 EUR par mois, résiliable à tout moment depuis « Gérer l'abonnement » ; Pro reste actif jusqu'à la fin du mois payé.",
+    submit: "7 jours gratuits, puis 9 EUR par mois. Résiliable à tout moment depuis « Gérer l'abonnement » ; Pro reste actif jusqu'à la fin de la période payée.",
   },
   es: {
     terms: "Acepto las [condiciones de venta](TERMS) y solicito el inicio inmediato del servicio.",
-    submit: "9 EUR al mes, cancela cuando quieras desde « Gestionar suscripción »; Pro sigue activo hasta el final del mes pagado.",
+    submit: "7 días gratis, luego 9 EUR al mes. Cancela cuando quieras desde « Gestionar suscripción »; Pro sigue activo hasta el final del periodo pagado.",
   },
   de: {
     terms: "Ich akzeptiere die [Verkaufsbedingungen](TERMS) und verlange den sofortigen Start des Dienstes.",
-    submit: "9 EUR pro Monat, jederzeit kündbar über « Abonnement verwalten »; Pro bleibt bis zum Ende des bezahlten Monats aktiv.",
+    submit: "7 Tage gratis, dann 9 EUR pro Monat. Jederzeit kündbar über « Abonnement verwalten »; Pro bleibt bis zum Ende des bezahlten Zeitraums aktiv.",
   },
   it: {
     terms: "Accetto le [condizioni di vendita](TERMS) e chiedo l'avvio immediato del servizio.",
-    submit: "9 EUR al mese, annullabile quando vuoi da « Gestisci abbonamento »; Pro resta attivo fino alla fine del mese pagato.",
+    submit: "7 giorni gratis, poi 9 EUR al mese. Annullabile quando vuoi da « Gestisci abbonamento »; Pro resta attivo fino alla fine del periodo pagato.",
   },
   pt: {
     terms: "Aceito as [condições de venda](TERMS) e peço o início imediato do serviço.",
-    submit: "9 EUR por mês, cancelável a qualquer momento em « Gerir subscrição »; Pro fica ativo até ao fim do mês pago.",
+    submit: "7 dias grátis, depois 9 EUR por mês. Cancelável a qualquer momento em « Gerir subscrição »; Pro fica ativo até ao fim do período pago.",
   },
 };
 
@@ -57,6 +57,10 @@ export async function createCheckout(user: User, next?: "import", locale = "en")
     mode: "subscription",
     "line_items[0][price]": price,
     "line_items[0][quantity]": "1",
+    // 7-day card trial: the 58 sessions abandoned at 9 EUR/mois (mesure 06/12) never passed the
+    // immediate charge; a 0 EUR first screen is the standard lever on that goulot. proFromSubscription
+    // already counts status "trialing" as Pro, and the charge after 7 j reactivates via the same events.
+    "subscription_data[trial_period_days]": "7",
     "metadata[projet]": PROJECT,
     "metadata[userId]": user.id,
     "subscription_data[metadata][projet]": PROJECT,
@@ -97,15 +101,19 @@ export async function createPortal(user: User): Promise<string | null> {
   return s.url ?? null;
 }
 
-/** Looks up a completed session (id comes from the URL, so Stripe is the judge, not the URL). */
-export async function customerFromSession(sessionId: string): Promise<{ customer: string; userId: string } | null> {
+/** Looks up a completed session (id comes from the URL, so Stripe is the judge, not the URL).
+ *  paid=false covers the 7-day trial: status complete, mode subscription, payment_status unpaid at
+ *  completion — the access itself comes from the signed subscription webhook, not from this flag. */
+export async function customerFromSession(sessionId: string): Promise<{ customer: string; userId: string; paid: boolean } | null> {
   const sk = process.env.STRIPE_SECRET_KEY;
   if (!sk || !/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)) return null;
   const r = await fetch(`${API}/checkout/sessions/${sessionId}`, { headers: headers(sk), cache: "no-store" });
   if (!r.ok) return null;
-  const s = (await r.json()) as { status?: string; payment_status?: string; customer?: string; metadata?: Record<string, string> };
-  if (s.metadata?.projet !== PROJECT || s.status !== "complete" || s.payment_status !== "paid" || !s.customer || !s.metadata?.userId) return null;
-  return { customer: s.customer, userId: s.metadata.userId };
+  const s = (await r.json()) as { status?: string; payment_status?: string; mode?: string; customer?: string; metadata?: Record<string, string> };
+  if (s.metadata?.projet !== PROJECT || s.status !== "complete" || !s.customer || !s.metadata?.userId) return null;
+  const paid = s.payment_status === "paid";
+  if (!paid && !(s.mode === "subscription" && s.payment_status === "unpaid")) return null;
+  return { customer: s.customer, userId: s.metadata.userId, paid };
 }
 
 type Sub = { status?: string; metadata?: Record<string, string>; current_period_end?: number; items?: { data?: { current_period_end?: number }[] } };

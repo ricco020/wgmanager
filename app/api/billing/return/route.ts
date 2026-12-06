@@ -15,9 +15,11 @@ export async function GET(req: Request) {
     const user = await db.user.findUnique({ where: { id: found.userId } });
     if (user) {
       const u = await db.user.update({ where: { id: user.id }, data: { stripeCustomerId: found.customer } });
-      // The session is complete and paid (checked with Stripe): Pro opens now, then Stripe refines the date
-      // when the key can read subscriptions; when it cannot, the signed webhook does.
-      await refreshPro(await grantPaidMonth(u));
+      // Paid session: Pro opens now for a month, then Stripe refines the date when the key can read
+      // subscriptions; when it cannot, the signed webhook does. Trial session (paid=false): no free
+      // month here — customer.subscription.created with status trialing sets proUntil to the trial end.
+      if (found.paid) await refreshPro(await grantPaidMonth(u));
+      else await refreshPro(u);
       return NextResponse.redirect(`${SITE}/dashboard?welcome=pro${after}`, 303);
     }
   }

@@ -36,6 +36,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
           <span className="tag pro">Pro</span>
           <div className="price">{PRO_PRICE_EUR} <small>EUR / month, VAT not applicable</small></div>
           <ul className="check">
+            <li>7-day free trial, nothing charged today</li>
             <li>Unlimited servers</li>
             <li>Unlimited peers</li>
             <li>Everything in Free</li>
