@@ -15,7 +15,9 @@ export async function POST(req: Request) {
   const next = form?.get("next") === "import" ? "import" : undefined;
   const from = String(form?.get("from") ?? next ?? "pricing").replace(/[^a-z0-9-]/gi, "").slice(0, 30) || "pricing";
   await recordHit(`/pro:checkout-${from}`);
-  const url = await createCheckout(user, next);
+  const al = (req.headers.get("accept-language") ?? "").toLowerCase();
+  const locale = al.split(",")[0]?.split("-")[0]?.replace(/[^a-z]/g, "") || "en";
+  const url = await createCheckout(user, next, locale);
   if (!url) return NextResponse.json({ error: "payment unavailable" }, { status: 502 });
   return NextResponse.redirect(url, 303);
 }

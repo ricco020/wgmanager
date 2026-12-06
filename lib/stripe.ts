@@ -15,12 +15,44 @@ export function stripeReady(): boolean {
   return !!sk && /^(sk|rk)_(live|test)_/.test(sk) && !!process.env.STRIPE_PRICE_PRO;
 }
 
+/** Checkout copy in the visitor's language: 3 of the first 5 one-time buyers came from DE/IT and the
+ *  subscription page used to be English-only for everyone (the one-time page was localized 27/10). */
+const COPY: Record<string, { terms: string; submit: string }> = {
+  en: {
+    terms: "I agree to the [terms of sale](TERMS) and ask for the service to start now.",
+    submit: "9 EUR per month, cancel anytime from Manage subscription on your dashboard; Pro stays open until the end of the paid month.",
+  },
+  fr: {
+    terms: "J'accepte les [conditions de vente](TERMS) et demande le démarrage immédiat du service.",
+    submit: "9 EUR par mois, résiliable à tout moment depuis « Gérer l'abonnement » ; Pro reste actif jusqu'à la fin du mois payé.",
+  },
+  es: {
+    terms: "Acepto las [condiciones de venta](TERMS) y solicito el inicio inmediato del servicio.",
+    submit: "9 EUR al mes, cancela cuando quieras desde « Gestionar suscripción »; Pro sigue activo hasta el final del mes pagado.",
+  },
+  de: {
+    terms: "Ich akzeptiere die [Verkaufsbedingungen](TERMS) und verlange den sofortigen Start des Dienstes.",
+    submit: "9 EUR pro Monat, jederzeit kündbar über « Abonnement verwalten »; Pro bleibt bis zum Ende des bezahlten Monats aktiv.",
+  },
+  it: {
+    terms: "Accetto le [condizioni di vendita](TERMS) e chiedo l'avvio immediato del servizio.",
+    submit: "9 EUR al mese, annullabile quando vuoi da « Gestisci abbonamento »; Pro resta attivo fino alla fine del mese pagato.",
+  },
+  pt: {
+    terms: "Aceito as [condições de venda](TERMS) e peço o início imediato do serviço.",
+    submit: "9 EUR por mês, cancelável a qualquer momento em « Gerir subscrição »; Pro fica ativo até ao fim do mês pago.",
+  },
+};
+
 /** Creates a Checkout session for the Pro subscription. The user's email is pre-filled;
- *  metadata[projet] isolates this product from the other products on the same Stripe account. */
-export async function createCheckout(user: User, next?: "import"): Promise<string | null> {
+ *  metadata[projet] isolates this product from the other products on the same Stripe account.
+ *  locale comes from the visitor's Accept-Language. */
+export async function createCheckout(user: User, next?: "import", locale = "en"): Promise<string | null> {
   const sk = process.env.STRIPE_SECRET_KEY;
   const price = process.env.STRIPE_PRICE_PRO;
   if (!sk || !price) return null;
+  const lang = locale in COPY ? locale : "en";
+  const c = COPY[lang];
   const params: Record<string, string> = {
     mode: "subscription",
     "line_items[0][price]": price,
@@ -31,15 +63,20 @@ export async function createCheckout(user: User, next?: "import"): Promise<strin
     "subscription_data[metadata][userId]": user.id,
     success_url: `${SITE}/api/billing/return?s={CHECKOUT_SESSION_ID}${next ? `&next=${next}` : ""}`,
     cancel_url: next === "import" ? `${SITE}/dashboard#import` : `${SITE}/pricing`,
+    locale: lang,
+    // Digital service: no postal address needed, one less field between the visitor and the pay button.
+    billing_address_collection: "never",
     "branding_settings[display_name]": "WireGuard Manager",
     "branding_settings[button_color]": "#ffb224",
     "consent_collection[terms_of_service]": "required",
-    "custom_text[terms_of_service_acceptance][message]":
-      `I agree to the [terms of sale](${SITE}/terms) and ask for the service to start now.`,
+    "custom_text[terms_of_service_acceptance][message]": c.terms.replace("TERMS", `${SITE}/terms`),
     // Same reassurance as the one-time checkout, from /terms section 3.
-    "custom_text[submit][message]":
-      "Cancel anytime from Manage subscription on your dashboard; Pro stays open until the end of the paid month, then no further charge.",
+    "custom_text[submit][message]": c.submit,
   };
+  // Klarna is accepted in subscription mode (probe 27/10) and DE/IT buyers use it; card brings Apple/Google Pay along.
+  ["card", "link", "klarna"].forEach((t, i) => {
+    params[`payment_method_types[${i}]`] = t;
+  });
   if (user.stripeCustomerId) params.customer = user.stripeCustomerId;
   else params.customer_email = user.email;
   const r = await fetch(`${API}/checkout/sessions`, { method: "POST", headers: headers(sk), body: new URLSearchParams(params) });
