@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { currentUser } from "@/lib/auth";
-import { FREE_LIMITS, PRO_FOR_SALE, PRO_PRICE_EUR, SITE, TRIAL_DAYS } from "@/lib/site";
+import { FREE_LIMITS, PRO_FOR_SALE, PRO_PRICE_ANNUAL_EUR, PRO_PRICE_EUR, SITE, TRIAL_DAYS } from "@/lib/site";
 import { isPro, stripeReady } from "@/lib/stripe";
 import { recordHit } from "@/lib/stats";
 import { ContaboBfLine } from "@/lib/offers";
@@ -49,7 +49,14 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
             <span className="muted">Pro is closed to new subscriptions. Current subscribers keep it and manage it from the dashboard.</span>
           ) : user ? (
             ready ? (
-              <form action="/api/stripe/checkout" method="post"><button className="btn" type="submit">Start 7-day free trial</button></form>
+              <>
+                <form action="/api/stripe/checkout" method="post"><button className="btn" type="submit">Start 7-day free trial</button></form>
+                <form action="/api/stripe/checkout" method="post" style={{ marginTop: 10 }}>
+                  <input type="hidden" name="plan" value="annual" />
+                  <button className="btn ghost" type="submit">Or pay {PRO_PRICE_ANNUAL_EUR} EUR/year</button>
+                </form>
+                <p className="muted" style={{ margin: "8px 0 0" }}>Annual = 2 months free ({PRO_PRICE_ANNUAL_EUR} EUR instead of {PRO_PRICE_EUR * 12}), same 7-day trial, nothing charged today.</p>
+              </>
             ) : (
               <span className="muted">Payments are being set up. Email us if you want Pro today.</span>
             )

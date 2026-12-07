@@ -17,39 +17,48 @@ export function stripeReady(): boolean {
 
 /** Checkout copy in the visitor's language: 3 of the first 5 one-time buyers came from DE/IT and the
  *  subscription page used to be English-only for everyone (the one-time page was localized 27/10). */
-const COPY: Record<string, { terms: string; submit: string }> = {
+const COPY: Record<string, { terms: string; submit: string; submitAnnual: string }> = {
   en: {
     terms: "I agree to the [terms of sale](TERMS) and ask for the service to start now.",
     submit: "7 days free, then 9 EUR per month. Cancel anytime from Manage subscription on your dashboard; Pro stays open until the end of the paid period.",
+    submitAnnual: "7 days free, then 79 EUR per year (2 months free vs monthly). Cancel anytime from Manage subscription on your dashboard; Pro stays open until the end of the paid period.",
   },
   fr: {
     terms: "J'accepte les [conditions de vente](TERMS) et demande le démarrage immédiat du service.",
     submit: "7 jours gratuits, puis 9 EUR par mois. Résiliable à tout moment depuis « Gérer l'abonnement » ; Pro reste actif jusqu'à la fin de la période payée.",
+    submitAnnual: "7 jours gratuits, puis 79 EUR par an (2 mois offerts vs mensuel). Résiliable à tout moment depuis « Gérer l'abonnement » ; Pro reste actif jusqu'à la fin de la période payée.",
   },
   es: {
     terms: "Acepto las [condiciones de venta](TERMS) y solicito el inicio inmediato del servicio.",
     submit: "7 días gratis, luego 9 EUR al mes. Cancela cuando quieras desde « Gestionar suscripción »; Pro sigue activo hasta el final del periodo pagado.",
+    submitAnnual: "7 días gratis, luego 79 EUR al año (2 meses gratis vs mensual). Cancela cuando quieras desde « Gestionar suscripción »; Pro sigue activo hasta el final del periodo pagado.",
   },
   de: {
     terms: "Ich akzeptiere die [Verkaufsbedingungen](TERMS) und verlange den sofortigen Start des Dienstes.",
     submit: "7 Tage gratis, dann 9 EUR pro Monat. Jederzeit kündbar über « Abonnement verwalten »; Pro bleibt bis zum Ende des bezahlten Zeitraums aktiv.",
+    submitAnnual: "7 Tage gratis, dann 79 EUR pro Jahr (2 Monate gratis gegenüber monatlich). Jederzeit kündbar über « Abonnement verwalten »; Pro bleibt bis zum Ende des bezahlten Zeitraums aktiv.",
   },
   it: {
     terms: "Accetto le [condizioni di vendita](TERMS) e chiedo l'avvio immediato del servizio.",
     submit: "7 giorni gratis, poi 9 EUR al mese. Annullabile quando vuoi da « Gestisci abbonamento »; Pro resta attivo fino alla fine del periodo pagato.",
+    submitAnnual: "7 giorni gratis, poi 79 EUR all'anno (2 mesi gratis rispetto al mensile). Annullabile quando vuoi da « Gestisci abbonamento »; Pro resta attivo fino alla fine del periodo pagato.",
   },
   pt: {
     terms: "Aceito as [condições de venda](TERMS) e peço o início imediato do serviço.",
     submit: "7 dias grátis, depois 9 EUR por mês. Cancelável a qualquer momento em « Gerir subscrição »; Pro fica ativo até ao fim do período pago.",
+    submitAnnual: "7 dias grátis, depois 79 EUR por ano (2 meses grátis vs mensal). Cancelável a qualquer momento em « Gerir subscrição »; Pro fica ativo até ao fim do período pago.",
   },
 };
 
 /** Creates a Checkout session for the Pro subscription. The user's email is pre-filled;
  *  metadata[projet] isolates this product from the other products on the same Stripe account.
  *  locale comes from the visitor's Accept-Language. */
-export async function createCheckout(user: User, next?: "import", locale = "en"): Promise<string | null> {
+export type Plan = "monthly" | "annual";
+
+export async function createCheckout(user: User, next?: "import", locale = "en", plan: Plan = "monthly"): Promise<string | null> {
   const sk = process.env.STRIPE_SECRET_KEY;
-  const price = process.env.STRIPE_PRICE_PRO;
+  // Annual price created 07/12 (79 EUR/year, 2 months free); falls back to the monthly price if unset.
+  const price = plan === "annual" ? (process.env.STRIPE_PRICE_PRO_ANNUAL || process.env.STRIPE_PRICE_PRO) : process.env.STRIPE_PRICE_PRO;
   if (!sk || !price) return null;
   const lang = locale in COPY ? locale : "en";
   const c = COPY[lang];
@@ -63,8 +72,10 @@ export async function createCheckout(user: User, next?: "import", locale = "en")
     "subscription_data[trial_period_days]": "7",
     "metadata[projet]": PROJECT,
     "metadata[userId]": user.id,
+    "metadata[plan]": plan,
     "subscription_data[metadata][projet]": PROJECT,
     "subscription_data[metadata][userId]": user.id,
+    "subscription_data[metadata][plan]": plan,
     success_url: `${SITE}/api/billing/return?s={CHECKOUT_SESSION_ID}${next ? `&next=${next}` : ""}`,
     cancel_url: next === "import" ? `${SITE}/dashboard#import` : `${SITE}/pricing`,
     locale: lang,
@@ -73,7 +84,7 @@ export async function createCheckout(user: User, next?: "import", locale = "en")
     "consent_collection[terms_of_service]": "required",
     "custom_text[terms_of_service_acceptance][message]": c.terms.replace("TERMS", `${SITE}/terms`),
     // Same reassurance as the one-time checkout, from /terms section 3.
-    "custom_text[submit][message]": c.submit,
+    "custom_text[submit][message]": plan === "annual" ? c.submitAnnual : c.submit,
   };
   // Klarna is accepted in subscription mode (probe 27/10) and DE/IT buyers use it; card brings Apple/Google Pay along.
   ["card", "link", "klarna"].forEach((t, i) => {
@@ -104,7 +115,7 @@ export async function createPortal(user: User): Promise<string | null> {
 /** Looks up a completed session (id comes from the URL, so Stripe is the judge, not the URL).
  *  paid=false covers the 7-day trial: status complete, mode subscription, payment_status unpaid at
  *  completion — the access itself comes from the signed subscription webhook, not from this flag. */
-export async function customerFromSession(sessionId: string): Promise<{ customer: string; userId: string; paid: boolean } | null> {
+export async function customerFromSession(sessionId: string): Promise<{ customer: string; userId: string; paid: boolean; plan: Plan } | null> {
   const sk = process.env.STRIPE_SECRET_KEY;
   if (!sk || !/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)) return null;
   const r = await fetch(`${API}/checkout/sessions/${sessionId}`, { headers: headers(sk), cache: "no-store" });
@@ -113,7 +124,7 @@ export async function customerFromSession(sessionId: string): Promise<{ customer
   if (s.metadata?.projet !== PROJECT || s.status !== "complete" || !s.customer || !s.metadata?.userId) return null;
   const paid = s.payment_status === "paid";
   if (!paid && !(s.mode === "subscription" && s.payment_status === "unpaid")) return null;
-  return { customer: s.customer, userId: s.metadata.userId, paid };
+  return { customer: s.customer, userId: s.metadata.userId, paid, plan: s.metadata?.plan === "annual" ? "annual" : "monthly" };
 }
 
 type Sub = { status?: string; metadata?: Record<string, string>; current_period_end?: number; items?: { data?: { current_period_end?: number }[] } };
@@ -160,10 +171,11 @@ export function proFromSubscription(s: Sub, deleted = false): Date | null | unde
   return undefined;
 }
 
-/** A paid Checkout session opens Pro for one month plus grace right away; the subscription events
- *  that follow (creation, each renewal, cancellation) then set the exact date. Never shortens. */
-export async function grantPaidMonth(user: User): Promise<User> {
-  const until = new Date(Date.now() + 31 * 86400000 + GRACE_S * 1000);
+/** A paid Checkout session opens Pro right away plus grace; the subscription events
+ *  that follow (creation, each renewal, cancellation) then set the exact date. Never shortens.
+ *  Annual plan (07/12): 366 days instead of 31. */
+export async function grantPaidMonth(user: User, days = 31): Promise<User> {
+  const until = new Date(Date.now() + days * 86400000 + GRACE_S * 1000);
   if (user.proUntil && user.proUntil.getTime() >= until.getTime()) return user;
   return db.user.update({ where: { id: user.id }, data: { proUntil: until } });
 }

@@ -2,6 +2,8 @@ export const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
 export const PRODUCT = "WireGuard Manager";
 export const BRAND = "by VPNSmith";
 export const PRO_PRICE_EUR = 9;
+/** Annual plan: 79 EUR/year = 6.58 EUR/month, 2 months free vs monthly (created 07/12, price_1UjqxuIjutMXe9x8FSKWDt0F). */
+export const PRO_PRICE_ANNUAL_EUR = 79;
 /** Verdict du 03/12/2026 (NDD scripts/wgmanager-verdict.py) : false = Pro n est plus vendu sur les pages publiques
  *  (accueil, pricing, qr, allowedips) ; abonnes existants et portail Stripe inchanges. */
 export const PRO_FOR_SALE = true;
