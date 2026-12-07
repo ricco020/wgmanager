@@ -9,8 +9,8 @@ export function UpgradeNow({ text, from }: { text: string; from: string }) {
       {PRO_FOR_SALE ? (
         <form action="/api/stripe/checkout" method="post" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           <input type="hidden" name="from" value={from} />
-          <button className="btn" type="submit">Upgrade to Pro, {PRO_PRICE_EUR} EUR/month</button>
-          <span className="muted">Unlimited servers and peers, cancel any time. <a href="/pricing">Details</a></span>
+          <button className="btn" type="submit">Start Pro free for 7 days</button>
+          <span className="muted">Nothing charged today, then {PRO_PRICE_EUR} EUR/month. Unlimited servers and peers, cancel any time. <a href="/pricing">Details</a></span>
         </form>
       ) : (
         <p className="muted" style={{ margin: 0 }}>Pro is closed to new subscriptions.</p>

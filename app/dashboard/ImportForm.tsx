@@ -53,8 +53,8 @@ export function ImportForm({ pro }: { pro: boolean }) {
       {state?.error && <div className="err">{state.error}</div>}
       {state?.paywall && !pro && (
         <div className="panel pro" style={{ margin: 0 }}>
-          <p style={{ marginTop: 0 }}>Keep all {state.paywall} peers in one place: Pro is {PRO_PRICE_EUR} EUR/month, unlimited servers and peers, cancel any time. Your file stays in this tab and the import form reopens after payment.</p>
-          <button className="btn" type="submit" form="pro-import" onClick={keepForCheckout}>Upgrade to Pro and import all {state.paywall} peers</button>
+          <p style={{ marginTop: 0 }}>Keep all {state.paywall} peers in one place: Pro starts with a 7-day free trial, nothing charged today, then {PRO_PRICE_EUR} EUR/month, unlimited servers and peers, cancel any time. Your file stays in this tab and the import form reopens after checkout.</p>
+          <button className="btn" type="submit" form="pro-import" onClick={keepForCheckout}>Start Pro free for 7 days and import all {state.paywall} peers</button>
         </div>
       )}
       <button className="btn ghost" type="submit" disabled={pending}>{pending ? "Importing" : "Import"}</button>

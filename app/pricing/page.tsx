@@ -49,7 +49,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
             <span className="muted">Pro is closed to new subscriptions. Current subscribers keep it and manage it from the dashboard.</span>
           ) : user ? (
             ready ? (
-              <form action="/api/stripe/checkout" method="post"><button className="btn" type="submit">Upgrade to Pro</button></form>
+              <form action="/api/stripe/checkout" method="post"><button className="btn" type="submit">Start 7-day free trial</button></form>
             ) : (
               <span className="muted">Payments are being set up. Email us if you want Pro today.</span>
             )
