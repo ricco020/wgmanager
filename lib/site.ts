@@ -9,8 +9,9 @@ export const PRO_PRICE_ANNUAL_EUR = 79;
 export const PRO_FOR_SALE = true;
 export const FREE_LIMITS = { servers: 1, peers: 3 };
 /** Every new account has Pro limits lifted for this many days, no card. After that the free limits apply to what is
- *  added (servers and peers already there stay, with their downloads). */
-export const TRIAL_DAYS = 14;
+ *  added (servers and peers already there stay, with their downloads). Aligné sur l'essai carte Stripe
+ *  (subscription_data[trial_period_days] = 7 dans lib/stripe.ts) : toute copie publique doit annoncer 7 jours. */
+export const TRIAL_DAYS = 7;
 /** Name of the one-click sample server (app/actions.ts makeSample), counted apart in /api/stats. */
 export const SAMPLE_NAME = "Sample server (delete me)";
 export const EMAIL = "ads.ericgerard@gmail.com";
