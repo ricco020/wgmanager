@@ -44,7 +44,7 @@ export async function POST(req: Request) {
     }
     if (user && meta?.projet === PROJECT) {
       if (type === "checkout.session.completed") {
-        if (obj.mode === "subscription" && obj.payment_status === "paid") await grantPaidMonth(user, meta?.plan === "annual" ? 366 : 31);
+        if (obj.mode === "subscription" && obj.payment_status === "paid" && typeof obj.created === "number" && Number.isSafeInteger(obj.created) && obj.created > 0 && obj.created <= Math.floor(Date.now() / 1000)) await grantPaidMonth(user, obj.created, meta?.plan === "annual" ? 366 : 31);
       } else {
         const until = proFromSubscription(obj, type === "customer.subscription.deleted");
         if (until !== undefined) await db.user.update({ where: { id: user.id }, data: { proUntil: until } });

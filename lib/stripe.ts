@@ -115,16 +115,16 @@ export async function createPortal(user: User): Promise<string | null> {
 /** Looks up a completed session (id comes from the URL, so Stripe is the judge, not the URL).
  *  paid=false covers the 7-day trial: status complete, mode subscription, payment_status no_payment_required or unpaid at
  *  completion — the access itself comes from the signed subscription webhook, not from this flag. */
-export async function customerFromSession(sessionId: string): Promise<{ customer: string; userId: string; paid: boolean; plan: Plan } | null> {
+export async function customerFromSession(sessionId: string): Promise<{ customer: string; userId: string; paid: boolean; plan: Plan; created: number } | null> {
   const sk = process.env.STRIPE_SECRET_KEY;
   if (!sk || !/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)) return null;
   const r = await fetch(`${API}/checkout/sessions/${sessionId}`, { headers: headers(sk), cache: "no-store" });
   if (!r.ok) return null;
-  const s = (await r.json()) as { status?: string; payment_status?: string; mode?: string; customer?: string; metadata?: Record<string, string> };
-  if (s.metadata?.projet !== PROJECT || s.status !== "complete" || s.mode !== "subscription" || !s.customer || !s.metadata?.userId) return null;
+  const s = (await r.json()) as { status?: string; payment_status?: string; mode?: string; customer?: string; created?: number; metadata?: Record<string, string> };
+  if (s.metadata?.projet !== PROJECT || s.status !== "complete" || s.mode !== "subscription" || !s.customer || !s.metadata?.userId || !Number.isSafeInteger(s.created) || !s.created || s.created > Math.floor(Date.now() / 1000)) return null;
   const paid = s.payment_status === "paid";
   if (!paid && s.payment_status !== "no_payment_required" && s.payment_status !== "unpaid") return null;
-  return { customer: s.customer, userId: s.metadata.userId, paid, plan: s.metadata?.plan === "annual" ? "annual" : "monthly" };
+  return { customer: s.customer, userId: s.metadata.userId, paid, plan: s.metadata?.plan === "annual" ? "annual" : "monthly", created: s.created };
 }
 
 type Sub = { status?: string; metadata?: Record<string, string>; current_period_end?: number; items?: { data?: { current_period_end?: number }[] } };
@@ -171,11 +171,10 @@ export function proFromSubscription(s: Sub, deleted = false): Date | null | unde
   return undefined;
 }
 
-/** A paid Checkout session opens Pro right away plus grace; the subscription events
- *  that follow (creation, each renewal, cancellation) then set the exact date. Never shortens.
- *  Annual plan (07/12): 366 days instead of 31. */
-export async function grantPaidMonth(user: User, days = 31): Promise<User> {
-  const until = new Date(Date.now() + days * 86400000 + GRACE_S * 1000);
+/** Anchor the fallback to Stripe session creation so replaying the return URL cannot extend it.
+ *  Signed subscription events provide the authoritative renewal and cancellation dates. */
+export async function grantPaidMonth(user: User, created: number, days = 31): Promise<User> {
+  const until = new Date((created + days * 86400 + GRACE_S) * 1000);
   if (user.proUntil && user.proUntil.getTime() >= until.getTime()) return user;
   return db.user.update({ where: { id: user.id }, data: { proUntil: until } });
 }
