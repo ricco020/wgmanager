@@ -39,6 +39,10 @@ export default async function WgDashboardPage({ searchParams }: { searchParams: 
           A fresh WGDashboard install answers on <code>http://&lt;server-ip&gt;:10086</code> with username <strong>admin</strong> and
           password <strong>admin</strong>. Change them at the first login: the panel can add and delete peers on the server.
         </p>
+        <p className="fade d3" style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+          <a className="btn sm" href="/signup?ref=wgd-top">Several servers? Manage them without a panel on each</a>
+          <a href="#reset">Lost the password?</a>
+        </p>
       </section>
 
       <section className="panel" style={{ marginBottom: 24 }}>
@@ -51,7 +55,7 @@ export default async function WgDashboardPage({ searchParams }: { searchParams: 
         </p>
       </section>
 
-      <section className="panel" style={{ marginBottom: 24 }}>
+      <section className="panel" id="reset" style={{ marginBottom: 24 }}>
         <h2>Reset a forgotten password</h2>
         <p className="muted">At start, WGDashboard re-creates every missing key with its default value. Removing the password line therefore brings back <code>admin</code>:</p>
         <ol className="stack" style={{ paddingLeft: 20 }}>
