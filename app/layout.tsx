@@ -51,6 +51,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <footer>
             <a href="/legal">Legal notice</a>
             <a href="/terms">Terms of sale</a>
+            <a href="/wgdashboard">WGDashboard login and password reset</a>
             <a href="https://www.vpnsmith.com/en/tools/wireguard-config-generator" rel="noopener">Free one-shot generator on VPNSmith</a>
             <div style={{ marginTop: 10 }}>WireGuard is a registered trademark of Jason A. Donenfeld. This service is not affiliated with the WireGuard project.</div>
           </footer>
