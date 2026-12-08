@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Signup({ searchParams }: { searchParams: Promise<{ next?: string; peers?: string }> }) {
   const { next, peers: rawPeers } = await searchParams;
-  if (await currentUser()) redirect(next === "import" ? "/dashboard#import" : "/dashboard");
+  if (await currentUser()) redirect(next === "import" ? "/dashboard#import" : next === "pro" ? "/pricing" : "/dashboard");
   await recordHit(next === "import" ? "/signup:import" : "/signup");
   if (next !== "import") return <AuthForm mode="signup" next={next ?? ""} />;
   // Arriving from the checker: the wg0.conf waits in this tab and fills the import form right after signup.
