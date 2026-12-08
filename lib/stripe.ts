@@ -113,7 +113,7 @@ export async function createPortal(user: User): Promise<string | null> {
 }
 
 /** Looks up a completed session (id comes from the URL, so Stripe is the judge, not the URL).
- *  paid=false covers the 7-day trial: status complete, mode subscription, payment_status unpaid at
+ *  paid=false covers the 7-day trial: status complete, mode subscription, payment_status no_payment_required or unpaid at
  *  completion — the access itself comes from the signed subscription webhook, not from this flag. */
 export async function customerFromSession(sessionId: string): Promise<{ customer: string; userId: string; paid: boolean; plan: Plan } | null> {
   const sk = process.env.STRIPE_SECRET_KEY;
@@ -121,9 +121,9 @@ export async function customerFromSession(sessionId: string): Promise<{ customer
   const r = await fetch(`${API}/checkout/sessions/${sessionId}`, { headers: headers(sk), cache: "no-store" });
   if (!r.ok) return null;
   const s = (await r.json()) as { status?: string; payment_status?: string; mode?: string; customer?: string; metadata?: Record<string, string> };
-  if (s.metadata?.projet !== PROJECT || s.status !== "complete" || !s.customer || !s.metadata?.userId) return null;
+  if (s.metadata?.projet !== PROJECT || s.status !== "complete" || s.mode !== "subscription" || !s.customer || !s.metadata?.userId) return null;
   const paid = s.payment_status === "paid";
-  if (!paid && !(s.mode === "subscription" && s.payment_status === "unpaid")) return null;
+  if (!paid && s.payment_status !== "no_payment_required" && s.payment_status !== "unpaid") return null;
   return { customer: s.customer, userId: s.metadata.userId, paid, plan: s.metadata?.plan === "annual" ? "annual" : "monthly" };
 }
 
