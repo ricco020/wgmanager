@@ -17,7 +17,7 @@ export function AuthForm({ mode, next, title, intro }: { mode: "signup" | "login
         <button className="btn" type="submit" disabled={pending}>{pending ? "One moment" : mode === "signup" ? "Create account" : "Log in"}</button>
       </form>
       <p className="muted" style={{ marginTop: 20 }}>
-        {mode === "signup" ? <>Already registered? <a href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}>Log in</a>.</> : <>No account yet? <a href="/signup">Start free</a>.</>}
+        {mode === "signup" ? <>Already registered? <a href={next ? `/login?next=${encodeURIComponent(next)}` : "/login"}>Log in</a>.</> : <>No account yet? <a href={next ? `/signup?next=${encodeURIComponent(next)}` : "/signup"}>Start free</a>.</>}
       </p>
       {mode === "signup" && <p className="muted" style={{ fontSize: 13 }}>By creating an account you accept the <a href="/terms">terms</a>. Your email is used for login and billing only.</p>}
     </div>
