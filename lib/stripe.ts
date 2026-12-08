@@ -57,8 +57,8 @@ export type Plan = "monthly" | "annual";
 
 export async function createCheckout(user: User, next?: "import", locale = "en", plan: Plan = "monthly"): Promise<string | null> {
   const sk = process.env.STRIPE_SECRET_KEY;
-  // Annual price created 07/12 (79 EUR/year, 2 months free); falls back to the monthly price if unset.
-  const price = plan === "annual" ? (process.env.STRIPE_PRICE_PRO_ANNUAL || process.env.STRIPE_PRICE_PRO) : process.env.STRIPE_PRICE_PRO;
+  // Never substitute a different billing interval when the requested price is missing.
+  const price = plan === "annual" ? process.env.STRIPE_PRICE_PRO_ANNUAL : process.env.STRIPE_PRICE_PRO;
   if (!sk || !price) return null;
   const lang = locale in COPY ? locale : "en";
   const c = COPY[lang];
