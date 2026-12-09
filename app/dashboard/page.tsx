@@ -81,13 +81,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <li>
               <strong>No server yet.</strong> WireGuard needs a machine with a public IP that stays on. A small Linux VPS is enough for a
               household or a small team: WireGuard runs in the kernel and a single vCPU is usually
-              enough for that traffic. Our first pick: Contabo Cloud VPS 4 with WireGuard preinstalled, listed from 4.40 EUR a month on a 24-month term on 17 November 2026.{" "}
+              enough for that traffic. Compare the current price, renewal terms and server specifications before choosing:{" "}
               <a className="btn sm" href="/out/vps?from=empty" rel="sponsored nofollow">See Contabo Cloud VPS 4</a>{" "}
-              Smaller budget: <a href="/out/vps?from=empty&p=hp" rel="sponsored nofollow">HostPapa VPS Lite</a> (1 core, 1 GB RAM, 25 GB NVMe,
-              2.95 USD/month on the 3-year term on 2 December 2026).{" "}
-              If the same machine also runs Docker (Pi-hole, a reverse proxy):{" "}
-              <a href="/out/vps?from=empty&p=hg" rel="sponsored nofollow">Hostinger KVM 1</a>, 4 GB RAM, 6.49 USD/month paid for 24 months
-              on 18 November 2026, renewing at 11.99.{" "}
+              or check <a href="/out/vps?from=empty&p=hp" rel="sponsored nofollow">HostPapa VPS Lite</a> and{" "}
+              <a href="/out/vps?from=empty&p=hg" rel="sponsored nofollow">Hostinger KVM 1</a>.{" "}
               <span className="muted">(affiliate links: VPNSmith may earn a commission, the price is the same for you). Then come back and
               create the server here with its IP.</span>
             </li>
