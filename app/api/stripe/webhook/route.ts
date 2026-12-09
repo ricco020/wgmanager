@@ -1,20 +1,9 @@
 import { NextResponse } from "next/server";
-import { createHmac, timingSafeEqual } from "crypto";
+import { signatureValid } from "@/lib/stripe-signature";
 import { db } from "@/lib/db";
 import { PROJECT, grantPaidMonth, proFromSubscription } from "@/lib/stripe";
 
 export const dynamic = "force-dynamic";
-
-function signatureValid(raw: string, header: string, secret: string): boolean {
-  const parts = Object.fromEntries(header.split(",").map((p) => p.split("=", 2) as [string, string]));
-  const t = parts["t"], v1 = parts["v1"];
-  if (!t || !v1) return false;
-  const age = Math.abs(Math.floor(Date.now() / 1000) - Number(t));
-  if (!Number.isFinite(age) || age > 300) return false;
-  const expected = createHmac("sha256", secret).update(`${t}.${raw}`).digest("hex");
-  const a = Buffer.from(expected, "utf8"), b = Buffer.from(v1, "utf8");
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 /** Subscription events set proUntil from the signed payload itself (status and period end of the subscription):
  *  the production key is restricted and cannot read subscriptions back, so re-asking Stripe left a paid
