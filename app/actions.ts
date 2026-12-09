@@ -14,7 +14,7 @@ import { proAccess, inTrial } from "@/lib/stripe";
 import { nextFreeIp, parseCidr, parseServerConf, validDns, validEndpoint } from "@/lib/wg";
 
 /** React 19 resets a form after its action completes, so an error carries the typed values back for defaultValue. */
-export type ActionState = { error?: string; values?: Record<string, string>; paywall?: number } | undefined;
+export type ActionState = { error?: string; values?: Record<string, string>; paywall?: number; serverPaywall?: boolean } | undefined;
 
 function fail(form: FormData, error: string, fields: string[]): ActionState {
   const values: Record<string, string> = {};
@@ -142,7 +142,8 @@ export async function importServer(_prev: ActionState, form: FormData): Promise<
   // The sample server never takes the free slot: an account can always replace it by its own.
   const count = await db.server.count({ where: { userId: user.id, NOT: { endpoint: "vpn.example.com" } } });
   if (count >= FREE_LIMITS.servers && !pro) {
-    return fail(form, `The free plan includes ${FREE_LIMITS.servers} server. Upgrade to Pro to import more.`, IMPORT_FIELDS);
+    await recordHit("/dashboard:paywall-import-server");
+    return { ...fail(form, `The free plan includes ${FREE_LIMITS.servers} server. Upgrade to Pro to import more.`, IMPORT_FIELDS), serverPaywall: true };
   }
   let peers = conf.peers;
   if (peers.length > FREE_LIMITS.peers && !pro) {

@@ -50,17 +50,17 @@ export function ImportForm({ pro }: { pro: boolean }) {
       {fromCheck && <div className="ok">Your wg0.conf is filled in again. Add the server&apos;s public endpoint at the top, then import.</div>}
       {!pro && <label style={{ display: "flex", flexDirection: "row", gap: 8, alignItems: "center" }}><input type="checkbox" name="onlyFirst" style={{ width: "auto" }} /> Import only the first {FREE_LIMITS.peers} peers (free plan)</label>}
       <p className="muted" style={{ fontSize: 13, margin: 0 }}>Keys stay as they are: nothing changes on the server or the devices. From a wg0.conf, peers keep their private key on their device, so new client files are issued only after you rotate a peer's keys here. From wg-easy&apos;s wg0.json, each client&apos;s private key is in the file, so its .conf and QR code are ready at once (disabled clients are skipped, its file has no listen port, so set WG_PORT below if it is not 51820).</p>
-      {state?.error && <div className="err">{state.error}</div>}
-      {state?.paywall && !pro && (
+      {state?.error && !state.serverPaywall && <div className="err">{state.error}</div>}
+      {(state?.paywall || state?.serverPaywall) && !pro && (
         <div className="panel pro" style={{ margin: 0 }}>
-          <p style={{ marginTop: 0 }}>Keep all {state.paywall} peers in one place: Pro starts with a 7-day free trial, nothing charged today, then {PRO_PRICE_EUR} EUR/month, unlimited servers and peers, cancel any time. Your file stays in this tab and the import form reopens after checkout.</p>
-          <button className="btn" type="submit" form="pro-import" onClick={keepForCheckout}>Start Pro free for 7 days and import all {state.paywall} peers</button>
+          {state.serverPaywall ? <p style={{ marginTop: 0 }}>The free plan includes one server. Import another with Pro: 7 days free, then {PRO_PRICE_EUR} EUR/month. Cancel any time. Your file stays in this tab.</p> : <p style={{ marginTop: 0 }}>Keep all {state.paywall} peers in one place: Pro starts with a 7-day free trial, nothing charged today, then {PRO_PRICE_EUR} EUR/month, unlimited servers and peers, cancel any time. Your file stays in this tab and the import form reopens after checkout.</p>}
+          <button className="btn" type="submit" form="pro-import" onClick={keepForCheckout}>{state.serverPaywall ? "Start Pro free for 7 days and import this server" : `Start Pro free for 7 days and import all ${state.paywall} peers`}</button>
         </div>
       )}
       <button className="btn ghost" type="submit" disabled={pending}>{pending ? "Importing" : "Import"}</button>
     </form>
-    {state?.paywall && !pro && (
-      <form id="pro-import" action="/api/stripe/checkout" method="post"><input type="hidden" name="next" value="import" /></form>
+    {(state?.paywall || state?.serverPaywall) && !pro && (
+      <form id="pro-import" action="/api/stripe/checkout" method="post"><input type="hidden" name="next" value="import" /><input type="hidden" name="from" value={state.serverPaywall ? "import-server" : "import"} /></form>
     )}
     </>
   );
