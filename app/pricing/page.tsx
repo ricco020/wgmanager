@@ -8,10 +8,10 @@ import { ContaboBfLine } from "@/lib/offers";
 export const metadata: Metadata = { title: "Pricing", alternates: { canonical: `${SITE}/pricing` } };
 export const dynamic = "force-dynamic";
 
-export default async function Pricing({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function Pricing({ searchParams }: { searchParams: Promise<{ error?: string; next?: string }> }) {
   const user = await currentUser();
   const pro = user ? await isPro(user) : false;
-  const { error } = await searchParams;
+  const { error, next } = await searchParams;
   await recordHit("/pricing");
   const ready = stripeReady();
   return (
@@ -50,8 +50,9 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
           ) : user ? (
             ready ? (
               <>
-                <form action="/api/stripe/checkout" method="post"><button className="btn" type="submit">Start 7-day free trial</button></form>
+                <form action="/api/stripe/checkout" method="post">{next === "import" && <input type="hidden" name="next" value="import" />}<button className="btn" type="submit">Start 7-day free trial</button></form>
                 <form action="/api/stripe/checkout" method="post" style={{ marginTop: 10 }}>
+                  {next === "import" && <input type="hidden" name="next" value="import" />}
                   <input type="hidden" name="plan" value="annual" />
                   <button className="btn ghost" type="submit">Or pay {PRO_PRICE_ANNUAL_EUR} EUR/year</button>
                 </form>
@@ -61,7 +62,7 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
               <span className="muted">Payments are being set up. Email us if you want Pro today.</span>
             )
           ) : (
-            <a className="btn" href="/signup?next=pro">Start free, then upgrade</a>
+            <a className="btn" href={next === "import" ? "/signup?next=import" : "/signup?next=pro"}>Start free, then upgrade</a>
           )}
         </div>
       </div>
