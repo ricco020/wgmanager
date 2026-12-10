@@ -10,6 +10,8 @@ export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const s = q.get("s") ?? "";
   const after = q.get("next") === "import" ? "#import" : "";
+  const peer = q.get("peer") ?? "";
+  const peerId = /^c[a-z0-9]{20,31}$/.test(peer) ? peer : undefined;
   const found = await customerFromSession(s);
   if (found) {
     const user = await db.user.findUnique({ where: { id: found.userId } });
@@ -20,7 +22,7 @@ export async function GET(req: Request) {
       // month here — customer.subscription.created with status trialing sets proUntil to the trial end.
       if (found.paid) await refreshPro(await grantPaidMonth(u, found.created, found.plan === "annual" ? 366 : 31));
       else await refreshPro(u);
-      return NextResponse.redirect(`${SITE}/dashboard?welcome=pro${after}`, 303);
+      return NextResponse.redirect(peerId ? `${SITE}/dashboard/servers/${peerId}#add-peer` : `${SITE}/dashboard?welcome=pro${after}`, 303);
     }
   }
   return NextResponse.redirect(`${SITE}/pricing?error=1`, 303);

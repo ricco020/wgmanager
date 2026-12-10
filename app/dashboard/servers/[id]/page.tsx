@@ -88,9 +88,9 @@ systemctl enable --now wg-quick@wg0
         </div>
       ))}
 
-      <div className="panel" style={{ marginTop: 24 }}>
+      <div id="add-peer" className="panel" style={{ marginTop: 24 }}>
         <h2>Add a peer</h2>
-        {canAdd ? <PeerForm serverId={server.id} /> : <UpgradeNow from="limit-peers" text={`This server has the ${FREE_LIMITS.peers} peers of the free plan. Pro adds as many peers and servers as you need. Everything here stays as it is.`} />}
+        {canAdd ? <PeerForm serverId={server.id} /> : <UpgradeNow from="limit-peers" serverId={server.id} text={`This server has the ${FREE_LIMITS.peers} peers of the free plan. Pro adds as many peers and servers as you need. Everything here stays as it is.`} />}
       </div>
     </>
   );

@@ -55,7 +55,7 @@ const COPY: Record<string, { terms: string; submit: string; submitAnnual: string
  *  locale comes from the visitor's Accept-Language. */
 export type Plan = "monthly" | "annual";
 
-export async function createCheckout(user: User, next?: "import", locale = "en", plan: Plan = "monthly"): Promise<string | null> {
+export async function createCheckout(user: User, next?: "import", locale = "en", plan: Plan = "monthly", peerId?: string): Promise<string | null> {
   const sk = process.env.STRIPE_SECRET_KEY;
   // Never substitute a different billing interval when the requested price is missing.
   const price = plan === "annual" ? process.env.STRIPE_PRICE_PRO_ANNUAL : process.env.STRIPE_PRICE_PRO;
@@ -76,8 +76,8 @@ export async function createCheckout(user: User, next?: "import", locale = "en",
     "subscription_data[metadata][projet]": PROJECT,
     "subscription_data[metadata][userId]": user.id,
     "subscription_data[metadata][plan]": plan,
-    success_url: `${SITE}/api/billing/return?s={CHECKOUT_SESSION_ID}${next ? `&next=${next}` : ""}`,
-    cancel_url: next === "import" ? `${SITE}/dashboard#import` : `${SITE}/pricing`,
+    success_url: `${SITE}/api/billing/return?s={CHECKOUT_SESSION_ID}${next ? `&next=${next}` : peerId ? `&peer=${peerId}` : ""}`,
+    cancel_url: next === "import" ? `${SITE}/dashboard#import` : peerId ? `${SITE}/dashboard/servers/${peerId}#add-peer` : `${SITE}/pricing`,
     locale: lang,
     "branding_settings[display_name]": "WireGuard Manager",
     "branding_settings[button_color]": "#ffb224",
