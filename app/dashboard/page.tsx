@@ -39,6 +39,10 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const above = own.length > FREE_LIMITS.servers || ownPeers > FREE_LIMITS.peers;
   const trialBanner = trial && own.length > 0 && (above || daysLeft <= 4);
   if (trialBanner) await recordHit(above ? "/dashboard:trial-banner-above" : "/dashboard:trial-banner-end");
+  // After the trial (10/12, ndd-saas-2): 1 account of 29 keeps 5 peers on its own servers once the trial is over, and
+  // the banner above stopped at the trial date, so this account saw nothing to buy. Same offer, shown after the trial.
+  const afterBanner = !pro && !trial && above;
+  if (afterBanner) await recordHit("/dashboard:after-trial-above");
   const canAdd = pro || trial || servers.filter((s) => s.endpoint !== "vpn.example.com").length < FREE_LIMITS.servers;
   if (!canAdd) await recordHit("/dashboard:limit-servers");
   return (
@@ -57,6 +61,19 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </p>
           <form action="/api/stripe/checkout" method="post" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 12 }}>
             <button className="btn" type="submit">Keep Pro: 9 EUR/month</button>
+            <span className="muted" style={{ fontSize: 14 }}>Card through Stripe, cancel any time from this dashboard.</span>
+          </form>
+        </div>
+      )}
+      {afterBanner && (
+        <div className="panel" style={{ marginTop: 18, borderColor: "var(--amber)" }}>
+          <p style={{ margin: 0 }}>
+            <strong>Your Pro trial ended on {trialUntil}.</strong>{" "}
+            {`This account has ${own.length} server${own.length > 1 ? "s" : ""} and ${ownPeers} peers; the free plan allows ${FREE_LIMITS.servers} server and ${FREE_LIMITS.peers} peers. Everything here stays, with its .conf files and QR codes. Adding a server or a peer needs Pro.`}
+          </p>
+          <form action="/api/stripe/checkout" method="post" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 12 }}>
+            <input type="hidden" name="from" value="after-trial" />
+            <button className="btn" type="submit">Get Pro: 9 EUR/month</button>
             <span className="muted" style={{ fontSize: 14 }}>Card through Stripe, cancel any time from this dashboard.</span>
           </form>
         </div>
