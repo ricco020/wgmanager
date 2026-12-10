@@ -56,7 +56,7 @@ wg genpsk > presharedkey`}</pre>
         </p>
         <p className="muted" style={{ margin: "10px 0 12px", fontSize: 14 }}>
           A WireGuard server needs a VPS with a public IPv4 and one open UDP port. Contabo&apos;s Cloud VPS 4 comes with WireGuard
-          preinstalled (listed from 4.40 EUR a month on a 24-month term on 17 November 2026); Hostinger&apos;s KVM 1 has 4 GB RAM if
+          preinstalled (current price on the Contabo order page); Hostinger&apos;s KVM 1 has 4 GB RAM if
           the same machine also runs Docker. <ContaboBfLine from="keys" />Check the current price on the order page before ordering.
         </p>
         <p style={{ margin: 0, fontSize: 14, display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>

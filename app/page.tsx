@@ -32,7 +32,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           <p className="muted fade d3">
             Coming from WGDashboard? <a href="/wgdashboard?ref=home">Its default login, password reset and how it compares</a>.{" "}
             No server yet? WireGuard needs a Linux VPS with a public IP:{" "}
-            <a href="/out/vps?from=home-top" rel="sponsored nofollow">Contabo Cloud VPS 4, from 4.40 EUR/month on 24 months</a>,{" "}
+            <a href="/out/vps?from=home-top" rel="sponsored nofollow">Contabo Cloud VPS 4</a>,{" "}
             <a href="/out/vps?from=home-top&p=hp" rel="sponsored nofollow">HostPapa VPS Lite, 2.95 USD/month on 3 years</a>, or{" "}
             <a href="/out/vps?from=home-top&p=hg" rel="sponsored nofollow">Hostinger KVM 1 with 4 GB RAM for Docker too</a>{" "}
             (affiliate links, details below). <ContaboBfLine from="home-top" />
@@ -79,7 +79,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         <p className="muted">
           Need a server first? WireGuard needs a machine with a public IP that stays on; a small Linux VPS is enough for a household
           or a small team. Our first pick:{" "}
-          <a href="/out/vps?from=home" rel="sponsored nofollow">Contabo Cloud VPS 4 with WireGuard preinstalled</a> (listed from 4.40 EUR a month on a 24-month term on 17 November 2026),{" "}
+          <a href="/out/vps?from=home" rel="sponsored nofollow">Contabo Cloud VPS 4 with WireGuard preinstalled</a> (current price on the Contabo order page),{" "}
           <a href="/out/vps?from=home&p=hp" rel="sponsored nofollow">HostPapa VPS Lite</a> (1 core, 1 GB RAM, 25 GB NVMe,
           2.95 USD/month on the 3-year term on 2 December 2026, 30-day money-back),{" "}
           <a href="/out/vps?from=home&p=hg" rel="sponsored nofollow">Hostinger KVM 1</a> if you also run Docker (1 vCPU, 4 GB RAM,
