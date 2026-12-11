@@ -69,6 +69,17 @@ export function KeyGen() {
             <Line label="PrivateKey (goes in this device's [Interface], never shared)" value={keys.priv} />
             <Line label="PublicKey (goes in the other side's [Peer] section)" value={keys.pub} />
             <Line label="PresharedKey (same value in both [Peer] sections of this pair)" value={keys.psk} />
+            {/* Paid WireGuard config pack (4.90 EUR, our own product, 11/12/2026): the keys go into files, the pack has
+                the commented files with placeholders for exactly these three values. Pixel = result view, no cookie. */}
+            <div className="aside">
+              <img src="https://packs.vpnsmith.com/px?pack=wireguard-config-pack&src=wgm-keys-result" alt="" width={1} height={1} style={{ display: "none" }} />
+              <span className="tag">Paid templates, 4.90 EUR</span>
+              <p className="muted" style={{ fontSize: 14, margin: "8px 0 0" }}>
+                Where these keys go: the WireGuard config pack has commented server, client, split tunnel, site to site and Linux kill
+                switch files with a placeholder for each PrivateKey, PublicKey and PresharedKey. One payment, no subscription.{" "}
+                <a href="https://packs.vpnsmith.com/wireguard-config-pack?src=wgm-keys-result" target="_blank" rel="noopener">See the 7 files</a>
+              </p>
+            </div>
           </>
         )}
       </div>
