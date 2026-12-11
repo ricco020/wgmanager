@@ -174,6 +174,23 @@ export function Checker({ signedIn }: { signedIn: boolean }) {
             </ol>
           )}
 
+          {/* Paid WireGuard config pack (packs.vpnsmith.com, 4.90 EUR, our own product, 11/12/2026): placed right under the
+              findings, the first useful output, as on the vpnsmith tools where the pack sold. The pixel counts result views
+              (no cookie, no identifier); src=wgm-check-<kind> attributes the opens and sales. */}
+          {res.kind !== "wg-easy" && (
+            <div className="aside">
+              <img src={`https://packs.vpnsmith.com/px?pack=wireguard-config-pack&src=wgm-check-${res.kind}`} alt="" width={1} height={1} style={{ display: "none" }} />
+              <span className="tag">Paid templates, 4.90 EUR</span>
+              <p className="muted" style={{ fontSize: 14, margin: "8px 0 0" }}>
+                {res.kind === "client"
+                  ? "Need another variant of this client? The WireGuard config pack has commented files for split tunnel (reach only a home or office LAN), a Linux kill switch, and hotel, 4G/5G and PPPoE networks (MTU method, port choice)."
+                  : "Building the next setup? The WireGuard config pack has commented files for a road-warrior server (IPv4 + IPv6, NAT rules), site to site on both sides, split and full tunnel clients, and a Linux kill switch."}
+                {" "}One payment, no subscription, ZIP of plain text files.{" "}
+                <a href={`https://packs.vpnsmith.com/wireguard-config-pack?src=wgm-check-${res.kind}`} target="_blank" rel="noopener">See the 7 files</a>
+              </p>
+            </div>
+          )}
+
           {res.privateEndpoint && (
             <div className="handoff">
               <h3>This Endpoint is a private address</h3>

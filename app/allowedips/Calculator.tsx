@@ -69,6 +69,17 @@ export function Calculator() {
               <button className="btn ghost sm" type="button" onClick={() => { navigator.clipboard?.writeText(line).then(() => setCopied(true)).catch(() => {}); }}>
                 {copied ? "Copied" : "Copy the line"}
               </button>
+              {/* Paid WireGuard config pack (4.90 EUR, our own product, 11/12/2026), right under the computed line as on the
+                  vpnsmith AllowedIPs calculator; the pixel counts result views without cookie, src attributes opens and sales. */}
+              <div className="aside" style={{ marginTop: 16 }}>
+                <img src="https://packs.vpnsmith.com/px?pack=wireguard-config-pack&src=wgm-allowedips-result" alt="" width={1} height={1} style={{ display: "none" }} />
+                <span className="tag">Paid templates, 4.90 EUR</span>
+                <p className="muted" style={{ fontSize: 14, margin: "8px 0 0" }}>
+                  The WireGuard config pack has a commented split tunnel client (reach only a home or office LAN), a full tunnel client,
+                  a Linux kill switch and site to site files for both sides. One payment, no subscription, ZIP of plain text files.{" "}
+                  <a href="https://packs.vpnsmith.com/wireguard-config-pack?src=wgm-allowedips-result" target="_blank" rel="noopener">See the 7 files</a>
+                </p>
+              </div>
             </>
           )}
         </div>
