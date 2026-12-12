@@ -75,6 +75,21 @@ class ProvisionTests(unittest.TestCase):
             self.assertEqual(image.stat().st_mode & 0o777, 0o600)
             self.assertTrue(image.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
 
+    def test_network_preflight_rejects_overlaps_and_bad_inspection(self):
+        script = (HERE / 'install.sh').read_text().split("python3 - <<'PYNET'\n", 1)[1].split('\nPYNET', 1)[0]
+        with tempfile.TemporaryDirectory() as temp:
+            fake_ip = Path(temp) / 'ip'
+            fake_ip.write_text("#!/bin/sh\ncase \"$*\" in *route*) printf '%s' \"$ROUTES\";; *) printf '%s' \"$ADDRS\";; esac\n")
+            fake_ip.chmod(0o700)
+            env = dict(os.environ, PATH=temp + ':' + os.environ['PATH'], ADDRS='[]')
+            for routes, expected in [('[{"dst":"default"},{"dst":"192.168.1.0/24"}]', 0), ('[{"dst":"10.77.0.128/25"}]', 2), ('[{"dst":"10.0.0.0/8"}]', 2), ('invalid', 2)]:
+                env['ROUTES'] = routes
+                with self.subTest(routes=routes):
+                    result = subprocess.run([sys.executable, '-c', script], env=env, capture_output=True)
+                    self.assertEqual(result.returncode, expected)
+            env.update(ROUTES='[]', ADDRS='[{"addr_info":[{"family":"inet","local":"10.77.0.1","prefixlen":32}]}]')
+            self.assertEqual(subprocess.run([sys.executable, '-c', script], env=env, capture_output=True).returncode, 2)
+
     def test_script_syntax(self):
         subprocess.run(['bash', '-n', str(HERE / 'install.sh')], check=True)
 

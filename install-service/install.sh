@@ -15,6 +15,24 @@ iface=$(ip -4 route get 1.1.1.1 | awk '{for(i=1;i<=NF;i++) if($i=="dev") {print 
 if ip link show wg0 >/dev/null 2>&1 || ss -H -lun | awk '{print $5}' | grep -Eq '(^|:)51820$'; then
   echo 'WireGuard interface or UDP port 51820 already in use' >&2; exit 2
 fi
+# Reject any existing IPv4 route or interface address overlapping the VPN subnet.
+# Default routes are intentionally ignored. Fail closed if inspection fails.
+command -v python3 >/dev/null || { echo 'python3 required for network preflight' >&2; exit 2; }
+python3 - <<'PYNET'
+import ipaddress, json, subprocess, sys
+vpn = ipaddress.ip_network('10.77.0.0/24')
+try:
+    routes = json.loads(subprocess.check_output(['ip', '-j', '-4', 'route', 'show', 'table', 'all']))
+    interfaces = json.loads(subprocess.check_output(['ip', '-j', '-4', 'address', 'show']))
+    networks = [r['dst'] for r in routes if r.get('dst') and r['dst'] != 'default']
+    networks += [f"{a['local']}/{a['prefixlen']}" for i in interfaces for a in i.get('addr_info', []) if a.get('family') == 'inet']
+    if any(vpn.overlaps(ipaddress.ip_network(n, strict=False)) for n in networks):
+        print('Existing IPv4 route or address overlaps 10.77.0.0/24', file=sys.stderr)
+        sys.exit(2)
+except (OSError, subprocess.SubprocessError, ValueError, KeyError, TypeError) as exc:
+    print('Network preflight failed: ' + type(exc).__name__, file=sys.stderr)
+    sys.exit(2)
+PYNET
 apt-get update -qq >&2
 apt-get install -y -qq wireguard iptables >&2
 mkdir -p -m 700 /etc/wireguard
