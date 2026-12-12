@@ -1,0 +1,9 @@
+# VPN installation primitive, not a live offer
+
+This operator-only prototype is not connected to Stripe or a website. Do not sell the service until it has been tested on a disposable VPS and end-to-end delivery and refund handling exist. It installs on a fresh Debian/Ubuntu IPv4 VPS with root SSH access and systemd. It refuses to overwrite wg0.conf or its own sysctl file. It does not configure the provider firewall, support IPv6, test a client handshake, remove the SSH authorization, or send an email. A running interface alone does not prove a working VPN. It is not a general-purpose installer and has not been tested against existing firewall policies or subnets.
+
+Use a temporary SSH key, independently verify the host public key with the provider, and only run against a server the customer owns or authorizes. Run `python3 provision.py --host PUBLIC_IPV4 --port 22 --host-key 'ssh-ed25519 BASE64_HOST_KEY' --identity /secure/path/key --output /secure/path/new-directory`. The output directory must not already exist. The program writes a client configuration, QR, and recovery key there; all contain or expose secrets. Deliver them only over a protected channel, remove the temporary SSH authorization on the VPS after testing, then delete local secrets. Do not use shared or backed-up storage for output. No cleanup guarantee is made for OS caches, backups or a failed operation. If the SSH connection times out or fails, inspect the VPS before retrying: completion is unknown.
+
+The VPN routes IPv4 only. Existing IPv6 connectivity may bypass the tunnel. Provider and VPS firewalls must permit UDP 51820 and forwarding. The subnet 10.77.0.0/24 must not overlap any existing routes. No internet access or privacy guarantee is made until a real client test succeeds.
+
+Run `python3 -m unittest discover -s install-service -p 'test_*.py'`. These tests use a mocked SSH connection and do not test a real installation.
