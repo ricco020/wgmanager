@@ -95,6 +95,16 @@ export function QrTool() {
             </>
           )}
           <p className="muted" style={{ margin: 0 }}>Android: &quot;Scan from QR code&quot;. iOS: &quot;Create from QR code&quot;. This image holds the client&apos;s private key: do not post a screenshot of it, anyone who scans it can join your VPN as this device.</p>
+          {/* Paid WireGuard config pack (4.90 EUR, own product), shown once a QR exists; src attributes views, opens and sales. */}
+          <div className="aside" style={{ marginTop: 16 }}>
+            <img src="https://packs.vpnsmith.com/px?pack=wireguard-config-pack&src=wgm-qr-result" alt="" width={1} height={1} style={{ display: "none" }} />
+            <span className="tag">Paid templates, 4.90 EUR</span>
+            <p className="muted" style={{ fontSize: 14, margin: "8px 0 0" }}>
+              Need a client file worth scanning? The WireGuard config pack has commented full tunnel and split tunnel client files, a Linux kill switch,
+              a server file and an MTU file for hotel and mobile networks. One payment, no subscription, ZIP of plain text files.{" "}
+              <a href="https://packs.vpnsmith.com/wireguard-config-pack?src=wgm-qr-result" target="_blank" rel="noopener">See the 7 files</a>
+            </p>
+          </div>
         </div>
       )}
     </div>
