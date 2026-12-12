@@ -49,12 +49,33 @@ class ProvisionTests(unittest.TestCase):
             with patch.object(sys, 'argv', argv), patch.object(p, 'run', side_effect=fake_run):
                 p.main()
             self.assertEqual(len(ssh_seen), 1)
+            self.assertFalse((target / 'client-private.key').exists())
             self.assertEqual((target / 'client.conf').stat().st_mode & 0o777, 0o600)
             self.assertEqual(target.stat().st_mode & 0o777, 0o700)
             conf = (target / 'client.conf').read_text()
             self.assertIn('PrivateKey = ' + PRIVATE, conf)
             self.assertIn('PublicKey = ' + SERVER, conf)
             self.assertIn('Endpoint = 1.1.1.1:51820', conf)
+
+    def test_qr_failure_removes_partial_secret_files(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            identity = root / 'id'
+            identity.touch()
+            target = root / 'result'
+            def fake_run(args, *, data=None, timeout=30):
+                if args[:2] == ['wg', 'genkey']:
+                    return PRIVATE
+                if args[:2] == ['wg', 'pubkey']:
+                    return PUBLIC
+                if args[0] == 'node':
+                    (target / 'client-qr.png').write_bytes(b'partial secret')
+                    raise subprocess.CalledProcessError(1, args)
+                return 'SERVER_PUBLIC_KEY=' + SERVER
+            argv = ['provision.py', '--host', '1.1.1.1', '--identity', str(identity), '--output', str(target), '--host-key', 'ssh-ed25519 QUJD']
+            with patch.object(sys, 'argv', argv), patch.object(p, 'run', side_effect=fake_run), self.assertRaises(subprocess.CalledProcessError):
+                p.main()
+            self.assertEqual([x.name for x in target.iterdir()], ['known_hosts'])
 
     def test_never_overwrites_output(self):
         with tempfile.TemporaryDirectory() as temp:

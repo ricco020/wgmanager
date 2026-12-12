@@ -45,15 +45,11 @@ def main():
     args.output.mkdir(mode=0o700, parents=False, exist_ok=False)
     os.chmod(args.output, 0o700)
     known_hosts = args.output / 'known_hosts'
-    private_file = args.output / 'client-private.key'
     known_hosts.write_text(f'[{args.host}]:{args.port} {args.host_key}\n', encoding='ascii')
     os.chmod(known_hosts, 0o600)
     client_private = run(['wg', 'genkey'])
     if not KEY.fullmatch(client_private):
         raise ValueError('Invalid generated client key')
-    fd = os.open(private_file, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    with os.fdopen(fd, 'w', encoding='ascii') as f:
-        f.write(client_private + '\n')
     client_public = run(['wg', 'pubkey'], data=client_private + '\n')
     if not KEY.fullmatch(client_public):
         raise ValueError('Invalid client public key')
@@ -72,10 +68,16 @@ def main():
     config = ('[Interface]\nPrivateKey = ' + client_private + '\nAddress = 10.77.0.2/32\nDNS = 1.1.1.1\n\n'
               '[Peer]\nPublicKey = ' + server_public + f'\nEndpoint = {args.host}:51820\n'
               'AllowedIPs = 0.0.0.0/0\nPersistentKeepalive = 25\n')
-    fd = os.open(args.output / 'client.conf', os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-    with os.fdopen(fd, 'w', encoding='ascii') as f:
-        f.write(config)
-    run(['node', str(ROOT / 'qr.cjs'), str(args.output.resolve())])
+    try:
+        fd = os.open(args.output / 'client.conf', os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        with os.fdopen(fd, 'w', encoding='ascii') as f:
+            f.write(config)
+        run(['node', str(ROOT / 'qr.cjs'), str(args.output.resolve())])
+    except (OSError, subprocess.SubprocessError):
+        # A partial delivery must not leave the private configuration or QR behind.
+        (args.output / 'client.conf').unlink(missing_ok=True)
+        (args.output / 'client-qr.png').unlink(missing_ok=True)
+        raise
     print('Server interface started. Client configuration and QR saved with mode 0600.')
     print('Verify UDP 51820 in all firewalls, then test a handshake and internet access from the client.')
     print('Remove the temporary SSH authorization on the VPS after verification; protect and delete local secrets after delivery.')
