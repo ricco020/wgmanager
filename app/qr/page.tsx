@@ -60,6 +60,9 @@ export default async function QrPage({ searchParams }: { searchParams: Promise<{
           in one step, and a lost device is revoked by rotating its keys. Free for {FREE_LIMITS.servers} server and {FREE_LIMITS.peers} peers{PRO_FOR_SALE ? `,
           Pro at ${PRO_PRICE_EUR} EUR/month for unlimited servers and peers` : ""}. Already running a server? Its wg0.conf can be imported as it is.
         </p>
+        <p className="muted">
+          No server to scan from yet? The <a href="/wireguard-contabo?ref=qr-guide">guide tested on a Contabo VPS</a> goes from a blank Ubuntu machine to a working handshake, with the MTU, firewall and NAT checks.
+        </p>
         <p><a className="btn" href="/signup?ref=qr">Create a free account</a></p>
       </section>
     </>
