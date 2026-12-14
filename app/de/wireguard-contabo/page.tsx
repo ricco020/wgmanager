@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "WireGuard auf einem Contabo Cloud VPS in 7 Befehlen: wireguard-tools, Schlüssel, wg0.conf mit NAT auf eth0, IP-Forwarding, systemd. Jeder Schritt am 14. Dezember 2026 auf einem echten Contabo VPS ausgeführt.",
   alternates: {
     canonical: `${SITE}/de/wireguard-contabo`,
-    languages: { en: `${SITE}/wireguard-contabo`, fr: `${SITE}/fr/wireguard-contabo`, de: `${SITE}/de/wireguard-contabo`, "x-default": `${SITE}/wireguard-contabo` },
+    languages: { en: `${SITE}/wireguard-contabo`, fr: `${SITE}/fr/wireguard-contabo`, de: `${SITE}/de/wireguard-contabo`, es: `${SITE}/es/wireguard-contabo`, "x-default": `${SITE}/wireguard-contabo` },
   },
 };
 
@@ -64,7 +64,7 @@ export default async function WireguardContaboDePage({ searchParams }: { searchP
           <a className="btn sm" href="/signup?ref=guide-contabo-de-top">{T.ctaTop}</a>
           <a href="/out/vps?from=guide-contabo-de" rel="sponsored nofollow">{T.aff}</a>
         </p>
-        <p className="muted" style={{ fontSize: 14 }}><a href="/wireguard-contabo" hrefLang="en">English version</a> · <a href="/fr/wireguard-contabo" hrefLang="fr">Version française</a></p>
+        <p className="muted" style={{ fontSize: 14 }}><a href="/wireguard-contabo" hrefLang="en">English version</a> · <a href="/fr/wireguard-contabo" hrefLang="fr">Version française</a> · <a href="/es/wireguard-contabo" hrefLang="es">Versión en español</a></p>
       </section>
 
       <section className="panel" style={{ marginBottom: 24 }}>
