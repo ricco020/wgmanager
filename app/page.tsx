@@ -31,6 +31,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           <p className="muted fade d3">No card. Every new account has Pro limits lifted for {TRIAL_DAYS} days, so a server of any size can be imported.{PRO_FOR_SALE && ` Pro: unlimited servers and peers, ${PRO_PRICE_EUR} EUR/month, cancel anytime.`} Only need the config files once? <a href="https://www.vpnsmith.com/en/tools/wireguard-config-generator?ref=wgm-home">the generator is free</a>, or take the <a href="https://packs.vpnsmith.com/wireguard-config-pack?src=wgm-home-hero" target="_blank" rel="noopener">WireGuard config pack</a>: 7 commented templates (server, client, split tunnel, site to site, Linux kill switch), 4.90 EUR, one payment.<img src="https://packs.vpnsmith.com/px?pack=wireguard-config-pack&src=wgm-home-hero" alt="" width={1} height={1} style={{ display: "none" }} /></p>
           <p className="muted fade d3">
             Coming from WGDashboard? <a href="/wgdashboard?ref=home">Its default login, password reset and how it compares</a>.{" "}
+            Installing it by hand on Contabo? <a href="/wireguard-contabo?ref=home">The 7 commands, run on a Contabo VPS</a>.{" "}
             No server yet? WireGuard needs a Linux VPS with a public IP:{" "}
             <a href="/out/vps?from=home-top" rel="sponsored nofollow">Contabo Cloud VPS 4</a>,{" "}
             <a href="/out/vps?from=home-top&p=hp" rel="sponsored nofollow">HostPapa VPS Lite, 2.95 USD/month on 3 years</a>, or{" "}
