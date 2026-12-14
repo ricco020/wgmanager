@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "WireGuard sur un VPS Cloud Contabo en 7 commandes : wireguard-tools, clés, wg0.conf avec NAT sur eth0, forwarding IP, systemd. Chaque étape exécutée sur un vrai VPS Contabo le 14 décembre 2026.",
   alternates: {
     canonical: `${SITE}/fr/wireguard-contabo`,
-    languages: { en: `${SITE}/wireguard-contabo`, fr: `${SITE}/fr/wireguard-contabo`, "x-default": `${SITE}/wireguard-contabo` },
+    languages: { en: `${SITE}/wireguard-contabo`, fr: `${SITE}/fr/wireguard-contabo`, de: `${SITE}/de/wireguard-contabo`, "x-default": `${SITE}/wireguard-contabo` },
   },
 };
 
@@ -64,7 +64,7 @@ export default async function WireguardContaboFrPage({ searchParams }: { searchP
           <a className="btn sm" href="/signup?ref=guide-contabo-fr-top">{T.ctaTop}</a>
           <a href="/out/vps?from=guide-contabo-fr" rel="sponsored nofollow">{T.aff}</a>
         </p>
-        <p className="muted" style={{ fontSize: 14 }}><a href="/wireguard-contabo" hrefLang="en">English version</a></p>
+        <p className="muted" style={{ fontSize: 14 }}><a href="/wireguard-contabo" hrefLang="en">English version</a> · <a href="/de/wireguard-contabo" hrefLang="de">Deutsche Version</a></p>
       </section>
 
       <section className="panel" style={{ marginBottom: 24 }}>
