@@ -72,7 +72,8 @@ wg genpsk > presharedkey`}</pre>
           Paste the server and client files in the <a href="/check?ref=keys#pair">pair checker</a>: it derives both public keys
           and shows which side lists the wrong one, a missing PresharedKey or a port that does not match. To skip the copy and paste
           for good, WireGuard Manager generates keys, PSK and QR codes for every peer (free for {FREE_LIMITS.servers} server and{" "}
-          {FREE_LIMITS.peers} peers).
+          {FREE_LIMITS.peers} peers). Setting up the server side too? The firewall, forwarding and NAT commands, with the output of
+          each step, are in the <a href="/wireguard-contabo?ref=keys-guide">guide tested on a Contabo VPS</a>.
         </p>
         <p><a className="btn" href="/signup?ref=keys">Create a free account</a></p>
       </section>

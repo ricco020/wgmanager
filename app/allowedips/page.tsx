@@ -49,7 +49,7 @@ export default async function AllowedIpsPage({ searchParams }: { searchParams: P
           <div><dt>IPv6</dt><dd className="muted">If the allowed list has 0.0.0.0/0 but not ::/0, IPv6 traffic bypasses the tunnel on dual-stack networks. Keep ::/0 in the first field unless you mean it.</dd></div>
           <div><dt>Windows kill-switch</dt><dd className="muted">The Windows client offers &quot;Block untunneled traffic&quot; only when a peer routes 0.0.0.0/0 or ::/0 as a whole. A computed list does not, so that option goes away: decide which you need.</dd></div>
           <div><dt>Per-app split tunnel</dt><dd className="muted">The Android app can exclude applications from the tunnel in the tunnel&apos;s settings, which needs no AllowedIPs change. This calculator works by address, for every client.</dd></div>
-          <div><dt>Client side only</dt><dd className="muted">Change AllowedIPs in the client&apos;s <code>[Peer]</code> section. On the server, each peer&apos;s AllowedIPs stays its own tunnel address (a /32).</dd></div>
+          <div><dt>Client side only</dt><dd className="muted">Change AllowedIPs in the client&apos;s <code>[Peer]</code> section. On the server, each peer&apos;s AllowedIPs stays its own tunnel address (a /32). Building the server itself: <a href="/wireguard-contabo?ref=allowedips-guide">guide tested on a Contabo VPS</a>.</dd></div>
         </dl>
       </section>
 
