@@ -90,6 +90,7 @@ export default async function CheckPage({ searchParams }: { searchParams: Promis
               <code>51820</code> is open in your firewall or cloud security group, whether <code>net.ipv4.ip_forward</code> is on,
               or whether the keys of the two sides match (paste both files in the <a href="#pair">pair check</a> for that). If the file passes, check those next,
               and run <code>wg show</code> on the server: a &quot;latest handshake&quot; line tells you the keys and the port are right.
+              The commands for the firewall, forwarding and NAT, with the output of each step, are in the <a href="/wireguard-contabo?ref=check-cannot-see">guide tested on a Contabo VPS</a>.
             </p>
           </details>
           <details id="privacy" open>
