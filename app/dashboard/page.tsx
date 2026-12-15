@@ -103,7 +103,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
               or check <a href="/out/vps?from=empty&p=hp" rel="sponsored nofollow">HostPapa VPS Lite</a> and{" "}
               <a href="/out/vps?from=empty&p=hg" rel="sponsored nofollow">Hostinger KVM 1</a>.{" "}
               <span className="muted">(affiliate links: VPNSmith may earn a commission, the price is the same for you). Then come back and
-              create the server here with its IP.</span>
+              create the server here with its IP. Step by step on Contabo: <a href="/wireguard-contabo?ref=dash-empty">tested WireGuard guide</a>.</span>
             </li>
           </ol>
         </div>
