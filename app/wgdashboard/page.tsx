@@ -94,6 +94,7 @@ export default async function WgDashboardPage({ searchParams }: { searchParams: 
           <a className="btn" href="/signup?ref=wgd-page">Import a wg0.conf, free</a>
           <a href="/check?ref=wgd-page">Or check a config first, no account</a>
           <a href="/wireguard-contabo?ref=wgd-page">Manual WireGuard install on Contabo, tested</a>
+          <a href="/wg-easy?ref=wgd-page">Running wg-easy instead? Reset its password (v15 and v14)</a>
         </p>
       </section>
 
