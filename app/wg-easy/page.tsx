@@ -77,7 +77,7 @@ export default async function WgEasyPage({ searchParams }: { searchParams: Promi
           <li>UDP <strong>51820</strong>: the WireGuard port clients connect to (<code>INIT_PORT</code> at unattended setup, then the admin panel).</li>
           <li><code>HOST</code>: address the web UI binds to, <code>0.0.0.0</code> by default.</li>
           <li><code>INSECURE</code>: <code>false</code> by default, so the session cookie needs HTTPS. Over plain HTTP the login does not hold: set <code>INSECURE=true</code> or, better, put a reverse proxy with HTTPS in front.</li>
-          <li><code>INIT_ENABLED</code>, <code>INIT_USERNAME</code>, <code>INIT_PASSWORD</code>: create the admin without the wizard. The docs ask you to remove them once setup is done.</li>
+          <li><code>INIT_ENABLED</code>, <code>INIT_USERNAME</code>, <code>INIT_PASSWORD</code>: create the admin without the wizard. They are read only on the first start, while the database is empty: editing <code>INIT_PASSWORD</code> on an existing install changes nothing, which is why a password that matches the compose file can still be refused. Use <code>cli db:admin:reset</code> instead. The docs ask you to remove these variables once setup is done.</li>
         </ul>
       </section>
 
