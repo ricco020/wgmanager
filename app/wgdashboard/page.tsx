@@ -96,6 +96,11 @@ export default async function WgDashboardPage({ searchParams }: { searchParams: 
           <a href="/wireguard-contabo?ref=wgd-page">Manual WireGuard install on Contabo, tested</a>
           <a href="/wg-easy?ref=wgd-page">Running wg-easy instead? Reset its password (v15 and v14)</a>
         </p>
+        <p className="muted" style={{ margin: "14px 0 0" }}>
+          Dropping the panel for plain wg-quick files? The <a href="https://packs.vpnsmith.com/wireguard-config-pack?src=wgm-wgd" target="_blank" rel="noopener">WireGuard config pack</a> has
+          7 commented files (server, client, split tunnel, site to site, Linux kill switch) with a placeholder for each key: 4.90 EUR, one payment, no account.
+          <img src="https://packs.vpnsmith.com/px?pack=wireguard-config-pack&src=wgm-wgd" alt="" width={1} height={1} style={{ display: "none" }} />
+        </p>
       </section>
 
       <section className="panel" style={{ marginBottom: 40 }}>
