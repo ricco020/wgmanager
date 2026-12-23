@@ -44,7 +44,7 @@ export function ImportForm({ pro }: { pro: boolean }) {
         <label>DNS pushed to new clients<input name="dns" defaultValue={v.dns ?? "1.1.1.1"} /></label>
         <label>Listen port (wg-easy JSON only, its WG_PORT)<input name="port" inputMode="numeric" placeholder="51820" defaultValue={v.port} /></label>
       </div>
-      <label>Server wg0.conf (the file in /etc/wireguard on the server, with its [Interface] PrivateKey and [Peer] blocks), or wg-easy&apos;s wg0.json (v14 and earlier)
+      <label>Server wg0.conf (the file in /etc/wireguard on the server, with its [Interface] PrivateKey and [Peer] blocks, PiVPN included: client names are kept), or wg-easy&apos;s wg0.json (v14 and earlier)
         <textarea ref={conf} name="conf" rows={10} required spellCheck={false} defaultValue={v.conf} placeholder={"[Interface]\nAddress = 10.8.0.1/24\nListenPort = 51820\nPrivateKey = ...\n\n[Peer]\n# laptop\nPublicKey = ...\nAllowedIPs = 10.8.0.2/32"} style={{ fontFamily: "var(--mono)", fontSize: 13 }} />
       </label>
       {fromCheck && <div className="ok">Your wg0.conf is filled in again. Add the server&apos;s public endpoint at the top, then import.</div>}

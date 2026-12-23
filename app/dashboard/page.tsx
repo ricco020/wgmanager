@@ -133,7 +133,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
         {canAdd ? <ServerForm /> : <UpgradeNow from="limit-servers" text={`The free plan includes ${FREE_LIMITS.servers} server. Pro adds more servers and unlimited peers.`} />}
       </div>
       <div className="panel" id="import" style={{ marginTop: 18 }}>
-        <h2>Already running WireGuard? Import your wg0.conf or wg-easy wg0.json</h2>
+        <h2>Already running WireGuard? Import your wg0.conf (PiVPN too) or wg-easy wg0.json</h2>
         {canAdd ? <ImportForm pro={pro || trial} /> : <p className="muted">Importing another server needs Pro (button above).</p>}
       </div>
       {trial && <p className="muted" style={{ marginTop: 20 }}>Pro trial until {trialUntil}: unlimited servers and peers, no card asked. After that date everything you added stays here with its files; adding more than {FREE_LIMITS.servers} server or {FREE_LIMITS.peers} peers needs <a href="/pricing">Pro, 9 EUR/month</a>.</p>}
