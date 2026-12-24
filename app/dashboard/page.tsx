@@ -76,6 +76,15 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <button className="btn" type="submit">Get Pro: 9 EUR/month</button>
             <span className="muted" style={{ fontSize: 14 }}>Card through Stripe, cancel any time from this dashboard.</span>
           </form>
+          <form action="/api/stripe/checkout" method="post" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 10 }}>
+            <input type="hidden" name="plan" value="once" />
+            <select name="months" defaultValue="1" aria-label="Period" style={{ padding: "6px 8px" }}>
+              <option value="1">1 month, 9 EUR</option>
+              <option value="12">12 months, 79 EUR</option>
+            </select>
+            <button className="btn ghost sm" type="submit">Pay once, no subscription</button>
+            <span className="muted" style={{ fontSize: 14 }}>Nothing renews, no card kept.</span>
+          </form>
         </div>
       )}
       {welcome === "pro" && <p className="ok">Pro is active. Limits are lifted on this account.</p>}

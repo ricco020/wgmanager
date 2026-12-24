@@ -1,6 +1,6 @@
 import type { User } from "@prisma/client";
 import { db } from "./db";
-import { SITE, TRIAL_DAYS } from "./site";
+import { PRO_PRICE_ANNUAL_EUR, PRO_PRICE_EUR, SITE, TRIAL_DAYS } from "./site";
 
 const API = "https://api.stripe.com/v1";
 export const PROJECT = "wgmanager";
@@ -54,6 +54,10 @@ const COPY: Record<string, { terms: string; submit: string; submitAnnual: string
  *  metadata[projet] isolates this product from the other products on the same Stripe account.
  *  locale comes from the visitor's Accept-Language. */
 export type Plan = "monthly" | "annual";
+/** Days of Pro bought by a one-payment session (metadata plan=once, months=1|12). */
+export function onceDays(months: string | undefined): number | undefined {
+  return months === "12" ? 366 : months === "1" ? 31 : undefined;
+}
 
 export async function createCheckout(user: User, next?: "import", locale = "en", plan: Plan = "monthly", peerId?: string): Promise<string | null> {
   const sk = process.env.STRIPE_SECRET_KEY;
@@ -98,6 +102,44 @@ export async function createCheckout(user: User, next?: "import", locale = "en",
   return s.url ?? null;
 }
 
+/** One payment, no subscription (24/12, ndd-saas-2): the only real buyer above the free plan opened 7 subscription
+ *  Checkouts in 8 days and never submitted a card; many debit cards refuse recurring mandates. Same prices as the
+ *  plans (9 EUR for 1 month, 79 EUR for 12 months), Pro for that period, nothing renews. */
+export async function createOneTimeCheckout(user: User, months: 1 | 12, locale = "en"): Promise<string | null> {
+  const sk = process.env.STRIPE_SECRET_KEY;
+  if (!sk) return null;
+  const lang = locale in COPY ? locale : "en";
+  const c = COPY[lang];
+  const eur = months === 12 ? PRO_PRICE_ANNUAL_EUR : PRO_PRICE_EUR;
+  const params: Record<string, string> = {
+    mode: "payment",
+    "line_items[0][price_data][currency]": "eur",
+    "line_items[0][price_data][unit_amount]": String(eur * 100),
+    "line_items[0][price_data][product_data][name]": months === 12 ? "WireGuard Manager Pro, 12 months (one payment, no renewal)" : "WireGuard Manager Pro, 1 month (one payment, no renewal)",
+    "line_items[0][quantity]": "1",
+    "metadata[projet]": PROJECT,
+    "metadata[userId]": user.id,
+    "metadata[plan]": "once",
+    "metadata[months]": String(months),
+    "payment_intent_data[metadata][projet]": PROJECT,
+    "payment_intent_data[metadata][userId]": user.id,
+    success_url: `${SITE}/api/billing/return?s={CHECKOUT_SESSION_ID}`,
+    cancel_url: `${SITE}/pricing#once`,
+    locale: lang,
+    "branding_settings[display_name]": "WireGuard Manager",
+    "branding_settings[button_color]": "#ffb224",
+    "consent_collection[terms_of_service]": "required",
+    "custom_text[terms_of_service_acceptance][message]": c.terms.replace("TERMS", `${SITE}/terms`),
+  };
+  ["card", "link"].forEach((t, i) => { params[`payment_method_types[${i}]`] = t; });
+  if (user.stripeCustomerId) params.customer = user.stripeCustomerId;
+  else { params.customer_email = user.email; params.customer_creation = "always"; }
+  const r = await fetch(`${API}/checkout/sessions`, { method: "POST", headers: headers(sk), body: new URLSearchParams(params) });
+  if (!r.ok) { console.error("stripe checkout once", r.status, await r.text()); return null; }
+  const s = (await r.json()) as { url?: string };
+  return s.url ?? null;
+}
+
 /** Billing portal configuration created for this product (headline, terms, cancel at period end). */
 const PORTAL_CONFIG = "bpc_1URVXfIjutMXe9x88HgOpA97";
 
@@ -115,16 +157,18 @@ export async function createPortal(user: User): Promise<string | null> {
 /** Looks up a completed session (id comes from the URL, so Stripe is the judge, not the URL).
  *  paid=false covers the 7-day trial: status complete, mode subscription, payment_status no_payment_required or unpaid at
  *  completion — the access itself comes from the signed subscription webhook, not from this flag. */
-export async function customerFromSession(sessionId: string): Promise<{ customer: string; userId: string; paid: boolean; plan: Plan; created: number } | null> {
+export async function customerFromSession(sessionId: string): Promise<{ customer: string; userId: string; paid: boolean; plan: Plan; created: number; onceDays?: number } | null> {
   const sk = process.env.STRIPE_SECRET_KEY;
   if (!sk || !/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)) return null;
   const r = await fetch(`${API}/checkout/sessions/${sessionId}`, { headers: headers(sk), cache: "no-store" });
   if (!r.ok) return null;
   const s = (await r.json()) as { status?: string; payment_status?: string; mode?: string; customer?: string; created?: number; metadata?: Record<string, string> };
-  if (s.metadata?.projet !== PROJECT || s.status !== "complete" || s.mode !== "subscription" || !s.customer || !s.metadata?.userId || !Number.isSafeInteger(s.created) || !s.created || s.created > Math.floor(Date.now() / 1000)) return null;
+  const once = s.mode === "payment" && s.metadata?.plan === "once" && onceDays(s.metadata?.months) !== undefined;
+  if (s.metadata?.projet !== PROJECT || s.status !== "complete" || (s.mode !== "subscription" && !once) || !s.customer || !s.metadata?.userId || !Number.isSafeInteger(s.created) || !s.created || s.created > Math.floor(Date.now() / 1000)) return null;
   const paid = s.payment_status === "paid";
+  if (once && !paid) return null;
   if (!paid && s.payment_status !== "no_payment_required" && s.payment_status !== "unpaid") return null;
-  return { customer: s.customer, userId: s.metadata.userId, paid, plan: s.metadata?.plan === "annual" ? "annual" : "monthly", created: s.created };
+  return { customer: s.customer, userId: s.metadata.userId, paid, plan: s.metadata?.plan === "annual" ? "annual" : "monthly", created: s.created, onceDays: once ? onceDays(s.metadata?.months) : undefined };
 }
 
 type Sub = { status?: string; metadata?: Record<string, string>; current_period_end?: number; items?: { data?: { current_period_end?: number }[] } };

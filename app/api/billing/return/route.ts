@@ -20,7 +20,10 @@ export async function GET(req: Request) {
       // Paid session: Pro opens now for a month, then Stripe refines the date when the key can read
       // subscriptions; when it cannot, the signed webhook does. Trial session (paid=false): no free
       // month here — customer.subscription.created with status trialing sets proUntil to the trial end.
-      if (found.paid) await refreshPro(await grantPaidMonth(u, found.created, found.plan === "annual" ? 366 : 31));
+      // One payment, no subscription: Stripe has no subscription to read back, so refreshPro is skipped (it would
+      // take the paid period away when the key can list subscriptions and finds none).
+      if (found.onceDays) await grantPaidMonth(u, found.created, found.onceDays);
+      else if (found.paid) await refreshPro(await grantPaidMonth(u, found.created, found.plan === "annual" ? 366 : 31));
       else await refreshPro(u);
       return NextResponse.redirect(peerId ? `${SITE}/dashboard/servers/${peerId}#add-peer` : `${SITE}/dashboard?welcome=pro${after}`, 303);
     }

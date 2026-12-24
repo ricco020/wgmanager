@@ -57,6 +57,18 @@ export default async function Pricing({ searchParams }: { searchParams: Promise<
                   <button className="btn ghost" type="submit">Or pay {PRO_PRICE_ANNUAL_EUR} EUR/year</button>
                 </form>
                 <p className="muted" style={{ margin: "8px 0 0" }}>Annual = 2 months free ({PRO_PRICE_ANNUAL_EUR} EUR instead of {PRO_PRICE_EUR * 12}), same 7-day trial, nothing charged today.</p>
+                <div id="once" style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid var(--line)" }}>
+                  <p className="muted" style={{ margin: "0 0 8px" }}>No subscription? Pay once, nothing renews:</p>
+                  <form action="/api/stripe/checkout" method="post" style={{ display: "inline-block", marginRight: 8 }}>
+                    <input type="hidden" name="plan" value="once" /><input type="hidden" name="months" value="1" />
+                    <button className="btn ghost sm" type="submit">1 month, {PRO_PRICE_EUR} EUR</button>
+                  </form>
+                  <form action="/api/stripe/checkout" method="post" style={{ display: "inline-block" }}>
+                    <input type="hidden" name="plan" value="once" /><input type="hidden" name="months" value="12" />
+                    <button className="btn ghost sm" type="submit">12 months, {PRO_PRICE_ANNUAL_EUR} EUR</button>
+                  </form>
+                  <p className="muted" style={{ margin: "6px 0 0" }}>Pro starts as soon as the payment goes through. No trial on this option, no card kept for later.</p>
+                </div>
               </>
             ) : (
               <span className="muted">Payments are being set up. Email us if you want Pro today.</span>

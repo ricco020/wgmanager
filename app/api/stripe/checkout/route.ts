@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { currentUser } from "@/lib/auth";
-import { createCheckout, isPro, stripeReady } from "@/lib/stripe";
+import { createCheckout, createOneTimeCheckout, isPro, stripeReady } from "@/lib/stripe";
 import { SITE } from "@/lib/site";
 import { recordHit } from "@/lib/stats";
 
@@ -18,6 +18,15 @@ export async function POST(req: Request) {
   if (await isPro(user)) return NextResponse.redirect(peerId ? `${SITE}/dashboard/servers/${peerId}#add-peer` : `${SITE}/dashboard${next ? "#import" : ""}`, 303);
   const retryUrl = `${SITE}/pricing?error=1${next ? "&next=import" : ""}`;
   if (!stripeReady()) return NextResponse.redirect(retryUrl, 303);
+  const al0 = (req.headers.get("accept-language") ?? "").toLowerCase();
+  const loc0 = al0.split(",")[0]?.split("-")[0]?.replace(/[^a-z]/g, "") || "en";
+  // One payment, no subscription (plan=once, months=1|12): for cards that refuse a recurring mandate.
+  if (form?.get("plan") === "once") {
+    const months = form?.get("months") === "12" ? 12 : 1;
+    await recordHit(`/pro:checkout-once-${months}`);
+    const u = await createOneTimeCheckout(user, months, loc0).catch(() => null);
+    return NextResponse.redirect(u ?? `${SITE}/pricing?error=1#once`, 303);
+  }
   const plan = form?.get("plan") === "annual" ? "annual" : "monthly";
   const from = String(form?.get("from") ?? next ?? "pricing").replace(/[^a-z0-9-]/gi, "").slice(0, 30) || "pricing";
   await recordHit(`/pro:checkout-${from}${plan === "annual" ? "-annual" : ""}`);
