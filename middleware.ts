@@ -13,9 +13,13 @@ export function middleware(req: NextRequest) {
   if (CANONICAL && host.endsWith(".up.railway.app") && host !== CANONICAL) {
     return NextResponse.redirect(new URL(req.nextUrl.pathname + req.nextUrl.search, `https://${CANONICAL}`), 308);
   }
+  // html lang follows the URL prefix (/fr, /de, /es, /it...), read by the root layout.
+  const seg = req.nextUrl.pathname.split("/")[1] ?? "";
+  const hdrs = new Headers(req.headers);
+  if (/^[a-z]{2}$/.test(seg)) hdrs.set("x-locale", seg); else hdrs.delete("x-locale");
   const ref = req.nextUrl.searchParams.get("ref")?.toLowerCase() ?? "";
-  if (!REF_RE.test(ref) || req.cookies.get("wg_ref")?.value === ref) return NextResponse.next();
-  const res = NextResponse.next();
+  if (!REF_RE.test(ref) || req.cookies.get("wg_ref")?.value === ref) return NextResponse.next({ request: { headers: hdrs } });
+  const res = NextResponse.next({ request: { headers: hdrs } });
   res.cookies.set("wg_ref", ref, { httpOnly: true, sameSite: "lax", path: "/", maxAge: 30 * 24 * 3600, secure: process.env.NODE_ENV === "production" });
   return res;
 }

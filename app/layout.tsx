@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { PRODUCT, SITE } from "@/lib/site";
 import { currentUser } from "@/lib/auth";
+import { headers } from "next/headers";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const loc = (await headers()).get("x-locale");
+  const htmlLang = loc && ["fr", "de", "es", "it", "pt", "nl"].includes(loc) ? loc : "en";
   const user = await currentUser();
   // Rendered twice: inside the mobile <details> menu and as a plain desktop nav. A closed <details> hides its
   // content whatever the CSS says, so on desktop the links were never visible (seen 22/11 at 1440 px).
@@ -36,7 +39,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     </>
   );
   return (
-    <html lang="en">
+    <html lang={htmlLang}>
       <body>
         <div className="wrap">
           <header className="nav">

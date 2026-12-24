@@ -25,7 +25,7 @@ export const LEGAL_PUBLISHER = {
   siren: "504 527 763",
 } as const;
 export const LEGAL_HOST = {
-  name: "Railway Corporation",
-  address: "548 Market St PMB 68956, San Francisco, CA 94104, United States",
-  url: "https://railway.com",
+  name: "Contabo GmbH",
+  address: "Aschauer Straße 32a, 81549 München, Germany",
+  url: "https://contabo.com",
 } as const;
