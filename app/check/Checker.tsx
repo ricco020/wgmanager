@@ -9,17 +9,17 @@ import { AddPeer } from "./AddPeer";
 const SAMPLE = `[Interface]
 Address = 10.8.0.1/24
 ListenPort = 51820
-PrivateKey = aF0o53XJEjcl2+ZWL3E5wl7O7gGixHGQ5egSGSgt9Tc=
+PrivateKey = 2Mz7MzYBgxXnqPpnFpZ8UyHDrC/sE45qs4JXHHLKxEA=
 MTU = 1500
 
 [Peer]
 # laptop
-PublicKey = qAXRCjpqAx8gnyC5NmNPgP7kiJjiYEbc/0/H8Z9oTXk=
+PublicKey = lJi2xCC2SvcpSMyEZP9mjxdxWJuZYvjyre1+8C0FU0s=
 AllowedIPs = 10.8.0.2/24
 
 [Peer]
 # phone
-PublicKey = 6M4zx9ir7bsBjLrxe37ecnBl0stbQW4eCFYAwUvDn8o=
+PublicKey = +FeP3zwtzCFDpDYZLKS64gByD1bsqsAab6WDco4ToDs=
 AllowedIPs = 10.8.0.3/32
 `;
 
