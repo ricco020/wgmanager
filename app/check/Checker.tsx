@@ -240,11 +240,10 @@ export function Checker({ signedIn }: { signedIn: boolean }) {
                 <span className="tag">Affiliate link</span>
                 <p className="muted" style={{ fontSize: 14, margin: "8px 0 0" }}>
                   Option for a network that blocks WireGuard, for your own device: a VPN app with an obfuscated protocol gets through.{" "}
-                  <a href="/out/vpn?from=check-blocked" rel="sponsored nofollow">Proton VPN</a> has Stealth, on every plan including Free.
-                  The paid plan adds 10 devices and every server country: on its offer page, read on 2 December 2026, Proton VPN Plus is{" "}
-                  <a href="/out/vpn?from=check-plus" rel="sponsored nofollow">$9.99/month, $47.88 for the first 12 months ($3.99/month) or $71.76
-                  for the first 24 months ($2.99/month, 70% off)</a>, then it renews every 12 months at $83.88, with a
-                  30-day money-back guarantee. The order page shows the price for your country.
+                  <a href="/out/vpn?from=check-blocked" rel="sponsored nofollow">Surfshark</a> has Camouflage Mode, which hides VPN traffic when you use its OpenVPN protocol.
+                  On its official pricing page, read on 25 December 2026 by the VPNSmith price tracker, the Starter plan is{" "}
+                  <a href="/out/vpn?from=check-plus" rel="sponsored nofollow">€56.43 for the first 27 months (€2.09/month)</a>, unlimited devices, then it renews
+                  at the regular rate, with a 30-day money-back guarantee. The order page shows the price for your country.
                   VPNSmith may earn a commission; the price is the same for you.
                 </p>
               </div>

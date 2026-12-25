@@ -58,26 +58,26 @@ export default async function AllowedIpsPage({ searchParams }: { searchParams: P
         <p className="muted" style={{ margin: "6px 0" }}>
           Check its split tunneling setting first: some apps take the exclusion directly. Proton VPN&apos;s Windows and Android
           apps accept excluded IP addresses and CIDR ranges such as 192.168.1.0/24 (paid plans; on macOS and Linux by app only,
-          per <a href="https://protonvpn.com/support/protonvpn-split-tunneling" rel="noopener">Proton&apos;s guide</a>, checked
+          per Proton&apos;s support guide, checked
           26 October 2026). Their WireGuard .conf downloads still need the line computed above.
         </p>
       </section>
 
       <aside aria-label="Partner offer" style={{ margin: "0 0 24px", padding: 20, background: "#111820", border: "1px solid #33404D", borderRadius: 10 }}>
         <p style={{ margin: 0, display: "flex", gap: 10, alignItems: "baseline", flexWrap: "wrap" }}>
-          <strong>Partner offer: Proton VPN Plus</strong> <span className="tag">Affiliate link</span>
+          <strong>Partner offer: Surfshark</strong> <span className="tag">Affiliate link</span>
         </p>
         <p style={{ margin: "10px 0 4px", fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace", fontSize: 15 }}>
-          $2.99/month on the 2-year plan (70% off)
+          €2.09/month on the Starter plan, 27 months
         </p>
         <p className="muted" style={{ margin: "0 0 12px", fontSize: 14 }}>
-          $71.76 for the first 24 months, then it renews every 12 months at $83.88. 30-day money-back guarantee, 10 devices,
-          split tunneling by IP range. Prices read on Proton&apos;s partner offer page on 2 December 2026; the order page shows
-          the price for your country.
+          €56.43 for the first 27 months, read on Surfshark&apos;s official pricing page on 25 December 2026 by the
+          VPNSmith price tracker; renewal is billed at the regular rate. 30-day money-back guarantee, unlimited devices, WireGuard
+          in its apps. The order page shows the price for your country.
         </p>
         <p style={{ margin: 0, fontSize: 14 }}>
-          <a className="btn sm" href="/out/vpn?from=allowedips-plus" rel="sponsored nofollow">See the Proton VPN Plus offer</a>{" "}
-          <a className="muted" href="/out/vpn?from=allowedips" rel="sponsored nofollow">All Proton VPN plans</a>
+          <a className="btn sm" href="/out/vpn?from=allowedips-plus" rel="sponsored nofollow">See the Surfshark offer</a>{" "}
+          <a className="muted" href="/out/vpn?from=allowedips" rel="sponsored nofollow">All Surfshark plans</a>
         </p>
         <p className="muted" style={{ margin: "10px 0 0", fontSize: 13 }}>VPNSmith may earn a commission; the price is the same for you.</p>
       </aside>
