@@ -59,7 +59,18 @@ export function onceDays(months: string | undefined): number | undefined {
   return months === "12" ? 366 : months === "1" ? 31 : undefined;
 }
 
-export async function createCheckout(user: User, next?: "import", locale = "en", plan: Plan = "monthly", peerId?: string): Promise<string | null> {
+/** No-card trial copy (26/12, ndd-wgmanager): the user above the free plan with 24 servers opened 6 card trials and
+ *  1 one-time payment without ever submitting a card (6 setup_intents canceled, 0 decline). */
+const NOCARD: Record<string, string> = {
+  en: "No card today. Pro for 7 days, then the subscription ends on its own unless you add a card (9 EUR per month). Your servers and peers stay either way.",
+  fr: "Aucune carte aujourd'hui. Pro pendant 7 jours, puis l'abonnement s'arrête de lui-même sauf si vous ajoutez une carte (9 EUR par mois). Vos serveurs et pairs restent dans tous les cas.",
+  es: "Sin tarjeta hoy. Pro durante 7 días, luego la suscripción termina sola salvo que añadas una tarjeta (9 EUR al mes). Tus servidores y pares se quedan en cualquier caso.",
+  de: "Heute keine Karte. 7 Tage Pro, danach endet das Abonnement von selbst, außer Sie hinterlegen eine Karte (9 EUR pro Monat). Ihre Server und Peers bleiben in jedem Fall.",
+  it: "Nessuna carta oggi. Pro per 7 giorni, poi l'abbonamento termina da solo a meno che tu non aggiunga una carta (9 EUR al mese). I tuoi server e peer restano comunque.",
+  pt: "Sem cartão hoje. Pro durante 7 dias, depois a subscrição termina sozinha salvo se adicionar um cartão (9 EUR por mês). Os seus servidores e pares ficam em qualquer caso.",
+};
+
+export async function createCheckout(user: User, next?: "import", locale = "en", plan: Plan = "monthly", peerId?: string, noCard = false): Promise<string | null> {
   const sk = process.env.STRIPE_SECRET_KEY;
   // Never substitute a different billing interval when the requested price is missing.
   const price = plan === "annual" ? process.env.STRIPE_PRICE_PRO_ANNUAL : process.env.STRIPE_PRICE_PRO;
@@ -88,8 +99,14 @@ export async function createCheckout(user: User, next?: "import", locale = "en",
     "consent_collection[terms_of_service]": "required",
     "custom_text[terms_of_service_acceptance][message]": c.terms.replace("TERMS", `${SITE}/terms`),
     // Same reassurance as the one-time checkout, from /terms section 3.
-    "custom_text[submit][message]": plan === "annual" ? c.submitAnnual : c.submit,
+    "custom_text[submit][message]": noCard ? NOCARD[lang] : plan === "annual" ? c.submitAnnual : c.submit,
   };
+  if (noCard) {
+    // Card asked only if Stripe needs it; without a card the trial ends in cancel (webhook deleted sets proUntil null).
+    params.payment_method_collection = "if_required";
+    params["subscription_data[trial_settings][end_behavior][missing_payment_method]"] = "cancel";
+    params["metadata[nocard]"] = "1";
+  }
   // Klarna is accepted in subscription mode (probe 27/10) and DE/IT buyers use it; card brings Apple/Google Pay along.
   ["card", "link", "klarna"].forEach((t, i) => {
     params[`payment_method_types[${i}]`] = t;

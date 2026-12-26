@@ -3,6 +3,7 @@ import { currentUser } from "@/lib/auth";
 import { createCheckout, createOneTimeCheckout, isPro, stripeReady } from "@/lib/stripe";
 import { SITE } from "@/lib/site";
 import { recordHit } from "@/lib/stats";
+import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
@@ -29,10 +30,13 @@ export async function POST(req: Request) {
   }
   const plan = form?.get("plan") === "annual" ? "annual" : "monthly";
   const from = String(form?.get("from") ?? next ?? "pricing").replace(/[^a-z0-9-]/gi, "").slice(0, 30) || "pricing";
-  await recordHit(`/pro:checkout-${from}${plan === "annual" ? "-annual" : ""}`);
+  // No-card trial: one per account (no Stripe customer yet) and only with a server of its own (sample excluded).
+  const noCard = plan === "monthly" && form?.get("nocard") === "1" && !user.stripeCustomerId
+    && (await db.server.count({ where: { userId: user.id, NOT: { endpoint: "vpn.example.com" } } })) >= 1;
+  await recordHit(`/pro:checkout-${noCard ? "nocard-" : ""}${from}${plan === "annual" ? "-annual" : ""}`);
   const al = (req.headers.get("accept-language") ?? "").toLowerCase();
   const locale = al.split(",")[0]?.split("-")[0]?.replace(/[^a-z]/g, "") || "en";
-  const url = await createCheckout(user, next, locale, plan, peerId).catch(() => null);
+  const url = await createCheckout(user, next, locale, plan, peerId, noCard).catch(() => null);
   if (!url) return NextResponse.redirect(retryUrl, 303);
   return NextResponse.redirect(url, 303);
 }

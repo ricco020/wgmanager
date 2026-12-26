@@ -71,9 +71,17 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <strong>Your Pro trial ended on {trialUntil}.</strong>{" "}
             {`This account has ${own.length} server${own.length > 1 ? "s" : ""} and ${ownPeers} peers; the free plan allows ${FREE_LIMITS.servers} server and ${FREE_LIMITS.peers} peers. Everything here stays, with its .conf files and QR codes. Adding a server or a peer needs Pro.`}
           </p>
+          {!user.stripeCustomerId && (
+            <form action="/api/stripe/checkout" method="post" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 12 }}>
+              <input type="hidden" name="from" value="after-trial" />
+              <input type="hidden" name="nocard" value="1" />
+              <button className="btn" type="submit">Try Pro 7 more days, no card</button>
+              <span className="muted" style={{ fontSize: 14 }}>No card asked. It stops on its own after 7 days unless you add one.</span>
+            </form>
+          )}
           <form action="/api/stripe/checkout" method="post" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 12 }}>
             <input type="hidden" name="from" value="after-trial" />
-            <button className="btn" type="submit">Get Pro: 9 EUR/month</button>
+            <button className={user.stripeCustomerId ? "btn" : "btn ghost"} type="submit">Get Pro: 9 EUR/month</button>
             <span className="muted" style={{ fontSize: 14 }}>Card through Stripe, cancel any time from this dashboard.</span>
           </form>
           <form action="/api/stripe/checkout" method="post" style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginTop: 10 }}>
@@ -139,7 +147,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       )}
       <div className="panel" id="new" style={{ marginTop: 30 }}>
         <h2>New server</h2>
-        {canAdd ? <ServerForm /> : <UpgradeNow from="limit-servers" text={`The free plan includes ${FREE_LIMITS.servers} server. Pro adds more servers and unlimited peers.`} />}
+        {canAdd ? <ServerForm /> : <UpgradeNow from="limit-servers" noCard={!user.stripeCustomerId && own.length >= 1} text={`The free plan includes ${FREE_LIMITS.servers} server. Pro adds more servers and unlimited peers.`} />}
       </div>
       <div className="panel" id="import" style={{ marginTop: 18 }}>
         <h2>Already running WireGuard? Import your wg0.conf (PiVPN too) or wg-easy wg0.json</h2>
