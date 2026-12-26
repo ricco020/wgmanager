@@ -179,12 +179,13 @@ export async function customerFromSession(sessionId: string): Promise<{ customer
   if (!sk || !/^cs_(live|test)_[A-Za-z0-9]+$/.test(sessionId)) return null;
   const r = await fetch(`${API}/checkout/sessions/${sessionId}`, { headers: headers(sk), cache: "no-store" });
   if (!r.ok) return null;
-  const s = (await r.json()) as { status?: string; payment_status?: string; mode?: string; customer?: string; created?: number; metadata?: Record<string, string> };
+  const s = (await r.json()) as { status?: string; payment_status?: string; amount_total?: number | null; mode?: string; customer?: string; created?: number; metadata?: Record<string, string> };
   const once = s.mode === "payment" && s.metadata?.plan === "once" && onceDays(s.metadata?.months) !== undefined;
   if (s.metadata?.projet !== PROJECT || s.status !== "complete" || (s.mode !== "subscription" && !once) || !s.customer || !s.metadata?.userId || !Number.isSafeInteger(s.created) || !s.created || s.created > Math.floor(Date.now() / 1000)) return null;
-  const paid = s.payment_status === "paid";
+  // A no-card trial session (if_required) comes back payment_status "paid" with amount_total 0 (mesure 26/12): not a paid month.
+  const paid = s.payment_status === "paid" && (s.amount_total ?? 0) > 0;
   if (once && !paid) return null;
-  if (!paid && s.payment_status !== "no_payment_required" && s.payment_status !== "unpaid") return null;
+  if (!paid && s.payment_status !== "no_payment_required" && s.payment_status !== "unpaid" && s.payment_status !== "paid") return null;
   return { customer: s.customer, userId: s.metadata.userId, paid, plan: s.metadata?.plan === "annual" ? "annual" : "monthly", created: s.created, onceDays: once ? onceDays(s.metadata?.months) : undefined };
 }
 
